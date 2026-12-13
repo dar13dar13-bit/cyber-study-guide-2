@@ -7,7 +7,7 @@
   <meta name="design-style" content="aurora">
   <title>ဆိုင်ဘာလုံခြုံရေးနှင့် ကွန်ရက်ပရိုတိုကောလ် လေ့လာရေး 3D ဝဘ်ဆိုက်</title>
 
-  <meta name="description" content="ဆိုင်ဘာလုံခြုံရေး CIA Triad၊ ဆိုင်ဘာခြိမ်းခြောက်မှု (၅) မျိုးကို 3D စနစ်ဖြင့် မြန်မာလို အပြန်အလှန် လေ့လာနိုင်သော ဝဘ်ဆိုက်။">
+  <meta name="description" content="ဆိုင်ဘာလုံခြုံရေး CIA Triad၊ ကွန်ရက်ပရိုတိုကောလ်နှင့် ခြိမ်းခြောက်မှု (၅) မျိုးကို 3D စနစ်ဖြင့် မြန်မာလို အပြန်အလှန် လေ့လာနိုင်သော ဝဘ်ဆိုက်။">
   <meta property="og:title" content="ဆိုင်ဘာလုံခြုံရေး လေ့လာရေး 3D စင်တာ">
   <meta property="og:description" content="CIA Triad, Protocol Explorer, 3D Threat Lab နှင့် ဉာဏ်စမ်းမေးခွန်းများကို မြန်မာလို လေ့လာပါ။">
   <meta property="og:type" content="website">
@@ -239,11 +239,7 @@
       border-color: var(--error-border);
     }
 
-    body.custom-cursor-active,
-    body.custom-cursor-active button,
-    body.custom-cursor-active a {
-      cursor: auto;
-    }
+    /* Keep native OS cursor always visible alongside subtle scanner reticle */
 
     @media (hover: none), (pointer: coarse) {
       .reticle-cursor { display: none !important; }
@@ -1292,9 +1288,14 @@
         <a class="nav-link" href="#scenarios-section" data-reticle="DECIDE">လက်တွေ့ဆုံးဖြတ်ချက်</a>
         <a class="nav-link" href="#quiz-section" data-reticle="TEST">ဉာဏ်စမ်းမေးခွန်း</a>
         <a class="nav-link" href="#glossary-section" data-reticle="TERMS">ဝေါဟာရများ</a>
+        <a class="nav-link" href="vpn.html" style="border: 1px solid var(--cyan-border); background: var(--cyan-tint); color: var(--primary); font-weight: 700;" data-reticle="VPN 3D">VPN လေ့လာရန် ↗</a>
       </nav>
 
       <div class="header-controls">
+        <a class="btn btn-secondary" href="vpn.html" style="border-color: var(--primary); color: var(--primary);" data-reticle="VPN 3D">
+          <i data-lucide="shield" style="width:16px;height:16px;" aria-hidden="true"></i>
+          <span>VPN စင်တာ</span>
+        </a>
         <div class="progress-pill" id="global-progress-pill" aria-live="polite">
           <i data-lucide="shield-check" style="width:16px;height:16px;" aria-hidden="true"></i>
           <span>လေ့လာမှုတိုးတက်နှုန်း: <strong class="mono-code" id="overall-progress-pct">0%</strong></span>
@@ -1368,13 +1369,13 @@
           </article>
           <article class="pillar-card">
             <span class="pillar-num">03 / ENDPOINT SECURITY</span>
-            <h3>စက်ပစ္စည်းကန့်သတ်မှုလုံခြုံရေး</h3>
+            <h3>စက်ပစ္စည်းကန့်သတ်လုံခြုံရေး</h3>
             <p>ကွန်ပျူတာများ၊ မိုဘိုင်းဖုန်းများနှင့် ဆေးဘက်ဆိုင်ရာစက်ပစ္စည်းများကို ဆိုက်ဘာတိုက်ခိုက်မှုမှ ကာကွယ်ပေးသည်။</p>
           </article>
           <article class="pillar-card">
             <span class="pillar-num">04 / APPLICATION SECURITY</span>
             <h3>အပလီကေးရှင်းလုံခြုံရေး</h3>
-            <p>ဆေးခန်းသုံးပရိုဂရမ်များ (EMR) နှင့် သီးသန့်အပလီကေးရှင်းများတွင် ဆိုက်ဘာတိုက်ခိုက်မှုကြောင့် ဖြစ်ပေါ်နိုင်သော ချို့ယွင်းချက်များကို ကာကွယ်သည်။</p>
+            <p>ဆေးခန်းသုံးပရိုဂရမ်များ (EMR) နှင့် သီးသန့်အပလီကေးရှင်းများတွင် ဖြစ်ပေါ်နိုင်သော ချို့ယွင်းချက်များကို ကာကွယ်သည်။</p>
           </article>
           <article class="pillar-card">
             <span class="pillar-num">05 / OPERATIONAL SECURITY</span>
@@ -1547,7 +1548,7 @@
             ၂။ Ransomware (ဒေတာပြန်ပေးဆွဲမှု)
           </button>
           <button type="button" class="threat-tab" data-threat="worm" onclick="selectThreatModule('worm')" data-reticle="WORM">
-            ၃။ Worm (ကွန်ရက်တွင်းပြန့်ပွားမှု)
+            ၃။ Worm (ကွန်ရက်တွင်းပွားများမှု)
           </button>
           <button type="button" class="threat-tab" data-threat="virus" onclick="selectThreatModule('virus')" data-reticle="VIRUS">
             ၄။ Computer Virus (ဖိုင်ကပ်တွယ်ကူးစက်)
@@ -1590,21 +1591,21 @@
             <span class="status-chip is-warn mono-code">BOTNETS (ZOMBIES)</span>
             <h3 style="margin:var(--space-sm) 0 var(--space-xs); font-size:1.05rem;">Botnet နှင့် Zombie ကွန်ပျူတာများ</h3>
             <p style="margin:0; font-size:0.9rem; color:var(--on-surface-variant);">
-              Hacker က ထောင်သောင်းချီသော ကွန်ပျူတာများကို Botnet ဖြင့် ထိန်းချုပ်လိုက်သောအခါ ထိုကွန်ပျူတာများကို "Zombies" ဟုခေါ်သည်။ ထိုစက်များမှတစ်ဆင့် ဆာဗာနှင့် ကွန်ရက်များကို ဝိုင်းဝန်းတိုက်ခိုက်ကြသည်။
+              Hacker က ထောင်သောင်းချီသော ကွန်ပျူတာများကို Botnet ဖြင့် ထိန်းချုပ်လိုက်သောအခါ ထိုစက်များကို "Zombies" ဟုခေါ်သည်။ ထိုစက်များမှတစ်ဆင့် ဆာဗာနှင့် ကွန်ရက်များကို ဝိုင်းဝန်းတိုက်ခိုက်ကြသည်။
             </p>
           </article>
           <article class="well">
             <span class="status-chip is-warn mono-code">SPYWARE &amp; KEYLOGGER</span>
             <h3 style="margin:var(--space-sm) 0 var(--space-xs); font-size:1.05rem;">Spyware နှင့် ကီးဘုတ်မှတ်တမ်းခိုးယူမှု</h3>
             <p style="margin:0; font-size:0.9rem; color:var(--on-surface-variant);">
-              ကွန်ပျူတာထဲတွင် တိတ်တဆိတ်ပုန်းအောင်းပြီး Keylogger ဖြင့် Facebook/ဘဏ် Password များ၊ Browsing Habits နှင့် Credit Card/ဓာတ်ပုံများကို Hacker ထံ ပြန်လည်ပေးပို့ခိုးယူသည်။
+              စက်ထဲတွင် တိတ်တဆိတ်ပုန်းအောင်းပြီး Keylogger ဖြင့် Facebook/ဘဏ် Password များ၊ Browsing Habits နှင့် Credit Card/ဓာတ်ပုံများကို Hacker ထံ ပြန်လည်ပေးပို့ခိုးယူသည်။
             </p>
           </article>
           <article class="well">
             <span class="status-chip is-danger mono-code">TROJAN HORSE</span>
             <h3 style="margin:var(--space-sm) 0 var(--space-xs); font-size:1.05rem;">Trojan (Cracked ဆော့ဝဲများမှတစ်ဆင့်)</h3>
             <p style="margin:0; font-size:0.9rem; color:var(--on-surface-variant);">
-              Free Game, Crack File သို့မဟုတ် Invoice.exe အဖြစ် အယောင်ဆောင်ပြီး အသုံးပြုသူကိုယ်တိုင် Install လုပ်မိစေသည်။ Backdoor ဖွင့်ခြင်း၊ Password ခိုးခြင်းနှင့် Botnet အဖြစ် ပြောင်းလဲခြင်းတို့ လုပ်ဆောင်သည်။
+              Free Game, Crack File သို့မဟုတ် Invoice.exe အဖြစ် အယောင်ဆောင်ပြီး အသုံးပြုသူကိုယ်တိုင် Install လုပ်မိစေသည်။ Backdoor ဖောက်ခြင်း၊ Password ခိုးခြင်းနှင့် Botnet အဖြစ် ပြောင်းလဲခြင်းတို့ လုပ်ဆောင်သည်။
             </p>
           </article>
           <article class="well">

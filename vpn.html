@@ -1,0 +1,2711 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="aurora">
+  <title>VPN ဗိသုကာနှင့် ဒစ်ဂျစ်တယ်လုံခြုံရေး 3D လေ့လာရေးစင်တာ</title>
+
+  <meta name="description" content="VPN (Virtual Private Network) အလုပ်လုပ်ပုံ၊ WireGuard, IPsec, TLS/SSL, DoH နှင့် ဆိုက်ဘာတိုက်ခိုက်မှု ကာကွယ်ရေးကို 3D စနစ်ဖြင့် လေ့လာပါ။">
+  <meta property="og:title" content="VPN ဗိသုကာနှင့် ဒစ်ဂျစ်တယ်လုံခြုံရေး 3D လေ့လာရေးစင်တာ">
+  <meta property="og:type" content="website">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/scrollama@3.2.0/build/scrollama.min.js" defer></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js" defer></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Aurora Surfaces */
+      --background: #0c1214;
+      --surface-container-low: #111a1e;
+      --surface-container: #152024;
+      --surface-container-high: #1c2a30;
+
+      /* Text */
+      --on-surface: #edf3f5;
+      --on-surface-variant: #94a8b0;
+
+      /* Borders */
+      --outline: #38515c;
+      --outline-variant: #213138;
+
+      /* Accents */
+      --primary: #63c7d6;
+      --on-primary: #081214;
+      --primary-container: #163840;
+      --on-primary-container: #c7f0f7;
+      --secondary: #5d7882;
+      --tertiary: #87d69b;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Shared Semantic & Focus Tokens */
+      --positive: #87d69b;
+      --warning: #e8b954;
+      --focus: #63c7d6;
+
+      /* Data Series */
+      --data-1: #63c7d6;
+      --data-2: #87d69b;
+      --data-3: #e8b954;
+      --data-4: #f08c70;
+      --data-context: #415861;
+
+      /* Fonts (Noto Sans Myanmar first for Burmese legibility) */
+      --font-headline: 'Noto Sans Myanmar', 'Instrument Sans', sans-serif;
+      --font-body: 'Noto Sans Myanmar', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', 'Noto Sans Myanmar', monospace;
+
+      /* Shape */
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+
+      /* Style Effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-gradient: linear-gradient(180deg, #162226 0%, #111a1e 100%);
+      --panel-gradient-active: linear-gradient(180deg, #18292f 0%, #111a1e 100%);
+      --hero-glow: radial-gradient(circle at 75% 20%, rgba(99, 199, 214, 0.09), transparent 55%);
+      --heading-tracking: 0;
+      --label-tracking: 0.04em;
+      --sage-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+      --cyan-tint: color-mix(in srgb, var(--primary) 13%, transparent);
+      --amber-tint: color-mix(in srgb, var(--warning) 14%, transparent);
+      --coral-tint: color-mix(in srgb, var(--data-4) 14%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+
+      /* Narrative Type Scale */
+      --display-size: clamp(2rem, 1.35rem + 2.4vw, 3.35rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.3vw, 2.25rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.4vw, 1.35rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing Scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base Reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.72;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 var(--space-lg) var(--space-3xl);
+      overflow-x: clip;
+    }
+    .page-shell * { min-width: 0; }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      color: var(--on-surface);
+      margin: 0;
+      letter-spacing: 0;
+    }
+    h1 { font-size: var(--display-size); line-height: 1.24; }
+    h2 { font-size: var(--headline-size); line-height: 1.3; }
+    h3 { font-size: var(--subhead-size); line-height: 1.38; }
+    p { margin: 0; color: var(--on-surface-variant); max-width: 68ch; }
+    p strong { color: var(--on-surface); font-weight: 600; }
+
+    .mono-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+    }
+
+    .section-kicker {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Header & Progress Landmark */
+    .site-header {
+      border-bottom: var(--hairline);
+      padding: var(--space-lg) 0 var(--space-md);
+      margin-bottom: var(--space-xl);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .brand-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .brand-sub {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+    }
+    .progress-box {
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-width: 240px;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .progress-track {
+      height: 6px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+
+    .nav-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: background-color var(--dur-short) var(--ease-out),
+                  color var(--dur-short) var(--ease-out),
+                  border-color var(--dur-short) var(--ease-out);
+    }
+    .nav-link:hover, .nav-link:focus-visible {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      border-color: var(--outline);
+    }
+    .nav-link.is-visited {
+      border-color: color-mix(in srgb, var(--tertiary) 40%, transparent);
+      color: var(--tertiary);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--primary) 88%, var(--on-surface));
+      border-color: var(--primary);
+    }
+    .btn-safe {
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      border-color: color-mix(in srgb, var(--tertiary) 45%, transparent);
+    }
+    .btn-warn {
+      background: var(--amber-tint);
+      color: var(--warning);
+      border-color: color-mix(in srgb, var(--warning) 45%, transparent);
+    }
+    .btn.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+
+    /* Aurora Panels & 3D Tilt Interactive Cards */
+    .panel {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .tilt-stage {
+      perspective: 950px;
+    }
+    .tilt-card {
+      transform-style: preserve-3d;
+      transition: transform var(--dur-short) var(--ease-out),
+                  border-color var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out);
+      will-change: transform;
+    }
+    .tilt-card:hover {
+      border-color: var(--outline);
+    }
+
+    /* Section Spacing & Scroll Reveal */
+    .study-section {
+      margin-top: var(--space-3xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .section-head {
+      display: grid;
+      gap: var(--space-xs);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-md);
+    }
+    .reveal-block {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity var(--dur-long) var(--ease-out),
+                  transform var(--dur-long) var(--ease-out);
+    }
+    .reveal-block.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Hero Section + 3D WebGL Topology */
+    .hero-section {
+      display: grid;
+      gap: var(--space-xl);
+      background-image: var(--hero-glow);
+      border-radius: var(--rounded-lg);
+      padding-top: var(--space-md);
+    }
+    .hero-intro {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .hero-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+    .canvas-frame {
+      position: relative;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      min-height: 460px;
+      height: 480px;
+      overflow: hidden;
+      display: grid;
+    }
+    #vpn-3d-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    #vpn-3d-canvas:active { cursor: grabbing; }
+
+    .canvas-overlay-top {
+      position: absolute;
+      top: var(--space-md);
+      left: var(--space-md);
+      right: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      pointer-events: none;
+    }
+    .canvas-overlay-top > * { pointer-events: auto; }
+    .canvas-hint {
+      background: color-mix(in srgb, var(--background) 84%, transparent);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .canvas-overlay-bottom {
+      position: absolute;
+      bottom: var(--space-md);
+      left: var(--space-md);
+      right: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      pointer-events: none;
+    }
+    .canvas-overlay-bottom > * { pointer-events: auto; }
+
+    .node-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: color-mix(in srgb, var(--surface-container) 92%, transparent);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: border-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+    .node-chip:hover, .node-chip.is-selected {
+      border-color: var(--primary);
+      color: var(--on-surface);
+      background: var(--primary-container);
+    }
+
+    .hero-inspector {
+      display: grid;
+      align-content: space-between;
+      gap: var(--space-md);
+    }
+    .vpn-switch-card {
+      display: grid;
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--background);
+    }
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 4px var(--space-sm);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      width: fit-content;
+    }
+    .status-chip.is-safe {
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+    }
+    .status-chip.is-exposed {
+      background: var(--amber-tint);
+      color: var(--warning);
+      border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent);
+    }
+    .status-chip.is-danger {
+      background: var(--coral-tint);
+      color: var(--data-4);
+      border: 1px solid color-mix(in srgb, var(--data-4) 35%, transparent);
+    }
+
+    .node-detail-grid {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-xs);
+      font-size: 0.9rem;
+    }
+    .kv-key { color: var(--on-surface-variant); }
+    .kv-val {
+      font-family: var(--font-label);
+      color: var(--on-surface);
+      text-align: right;
+    }
+
+    /* Section 2: What is a VPN (3 Pillars) + Visibility Table */
+    .card-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .pillar-card {
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+      cursor: pointer;
+    }
+    .pillar-card.is-expanded {
+      border-color: var(--primary);
+      background: var(--panel-gradient-active);
+    }
+    .pillar-word {
+      font-family: var(--font-label);
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .pillar-extra {
+      margin-top: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+      font-size: 0.95rem;
+      color: var(--on-surface);
+      display: none;
+    }
+    .pillar-card.is-expanded .pillar-extra {
+      display: block;
+    }
+
+    /* Data Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container-low);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9375rem;
+    }
+    th, td {
+      padding: var(--space-md);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }
+    th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      background: var(--surface-container);
+      font-weight: 500;
+    }
+    tr:last-child td { border-bottom: none; }
+    .num-col {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Section 3: Why Use a VPN (4 Pillars) */
+    .card-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .metric-tile {
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .metric-big {
+      font-family: var(--font-label);
+      font-size: 1.65rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .metric-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+
+    /* Section 4: Cyber Defense Lab */
+    .threat-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .threat-arena {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .threat-diagram-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      min-height: 290px;
+      display: grid;
+      gap: var(--space-md);
+    }
+    .packet-preview {
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+      line-height: 1.55;
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      overflow-wrap: anywhere;
+    }
+
+    /* Section 5: Scrollytelling — PIN CORE (Keep verbatim rules) */
+    .scrolly {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .scrolly-graphic {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: grid;
+      place-items: center;
+      margin: 0;
+    }
+    .steps { padding: 28vh 0; }
+    .step { min-height: 75vh; display: grid; align-content: center; }
+    .step-card {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      opacity: 0.48;
+      transform: translateY(8px);
+      transition: opacity var(--dur-long) var(--ease-out),
+                  transform var(--dur-long) var(--ease-out),
+                  border-color var(--dur-short) var(--ease-out);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .step.is-active .step-card {
+      opacity: 1;
+      transform: translateY(0);
+      border-color: var(--primary);
+    }
+
+    /* Sticky Scrolly Visual Panel */
+    .tunnel-vis-panel {
+      width: 100%;
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .encap-stack {
+      display: grid;
+      gap: var(--space-xs);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .encap-layer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      font-size: 0.875rem;
+      opacity: 0.35;
+      transform: scale(0.98);
+      transition: opacity var(--dur-short) var(--ease-out),
+                  transform var(--dur-short) var(--ease-out),
+                  border-color var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out);
+    }
+    .encap-layer.is-active {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .encap-layer.layer-outer {
+      background: var(--cyan-tint);
+      border-color: color-mix(in srgb, var(--primary) 50%, transparent);
+    }
+    .encap-layer.layer-crypto {
+      background: var(--sage-tint);
+      border-color: color-mix(in srgb, var(--tertiary) 50%, transparent);
+    }
+    .encap-layer.layer-inner {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+    .scrolly-svg-box {
+      width: 100%;
+      min-height: 185px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+    }
+
+    /* Section 6: Protocol Explorer & Packet Flow */
+    .proto-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .proto-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .proto-steps-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .proto-step-btn {
+      width: 100%;
+      text-align: left;
+      display: grid;
+      gap: 2px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .proto-step-btn:hover, .proto-step-btn.is-active {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+      color: var(--on-surface);
+    }
+    .packet-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .packet-row-active {
+      background: var(--cyan-tint);
+    }
+
+    /* Section 7: Interactive Quiz & Readiness Checklist */
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .quiz-card {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .quiz-options {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .quiz-option {
+      width: 100%;
+      text-align: left;
+      min-height: 48px;
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: 0.96rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+    .quiz-option:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+    .quiz-option.is-correct {
+      background: var(--sage-tint);
+      border-color: var(--tertiary);
+      color: var(--on-surface);
+    }
+    .quiz-option.is-wrong {
+      background: var(--error-tint);
+      border-color: var(--error);
+      color: var(--on-surface);
+    }
+    .quiz-feedback {
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      display: none;
+      gap: var(--space-xs);
+    }
+    .quiz-feedback.is-shown { display: grid; }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--background);
+      cursor: pointer;
+      min-height: 48px;
+    }
+    .checklist-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 3px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Footer */
+    .site-footer {
+      margin-top: var(--space-3xl);
+      padding-top: var(--space-lg);
+      border-top: var(--hairline);
+      display: grid;
+      gap: var(--space-sm);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Responsive Rules */
+    @media (max-width: 960px) {
+      .hero-workspace,
+      .threat-arena,
+      .proto-layout,
+      .quiz-grid {
+        grid-template-columns: 1fr;
+      }
+      .canvas-frame { min-height: 390px; height: 400px; }
+    }
+    @media (max-width: 820px) {
+      .scrolly { grid-template-columns: 1fr; }
+      .scrolly-graphic { height: auto; min-height: 52vh; padding: var(--space-sm) 0; }
+      .steps { padding: 8vh 0; }
+      .step { min-height: 55vh; }
+    }
+    @media (max-width: 640px) {
+      .page-shell { padding: 0 var(--space-md) var(--space-2xl); }
+      .canvas-frame { min-height: 340px; height: 350px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal-block { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="header-top">
+        <div>
+          <div class="brand-title">VPN ဗိသုကာနှင့် ဒစ်ဂျစ်တယ်လုံခြုံရေး လေ့လာရေးစင်တာ</div>
+          <div class="brand-sub">Virtual Private Network၊ ဆိုက်ဘာကာကွယ်ရေးနှင့် အင်တာနက်ပရိုတိုကော လေ့လာမှုလမ်းညွှန်</div>
+        </div>
+        <div class="progress-box" aria-live="polite">
+          <div class="progress-row">
+            <span>လေ့လာမှု တိုးတက်မှု</span>
+            <span class="mono-tag" id="study-progress-text">0 / 6 ခန်း</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="study-progress-bar"></div>
+          </div>
+        </div>
+      </div>
+      <nav class="nav-strip" aria-label="သင်ခန်းစာ အပိုင်းများ">
+        <a class="nav-link" href="index.html" style="border-color: var(--primary); background: var(--primary-container); color: var(--on-primary-container); font-weight: 700;">← ဆိုင်ဘာလုံခြုံရေး ပင်မစာမျက်နှာ</a>
+        <a class="nav-link" href="#sec-hero" data-sec="sec-hero">၁. 3D ကွန်ရက်မြင်ကွင်း</a>
+        <a class="nav-link" href="#sec-what" data-sec="sec-what">၂. VPN ဆိုတာဘာလဲ</a>
+        <a class="nav-link" href="#sec-why" data-sec="sec-why">၃. ဘာကြောင့်သုံးသင့်လဲ</a>
+        <a class="nav-link" href="#sec-defense" data-sec="sec-defense">၄. ဆိုက်ဘာတိုက်ခိုက်မှုကာကွယ်ရေး</a>
+        <a class="nav-link" href="#sec-how" data-sec="sec-how">၅. VPN အလုပ်လုပ်ပုံ</a>
+        <a class="nav-link" href="#sec-protocols" data-sec="sec-protocols">၆. ပရိုတိုကောလမ်းညွှန်</a>
+        <a class="nav-link" href="#sec-quiz" data-sec="sec-quiz">၇. အသိပညာစစ်ဆေးရန်</a>
+      </nav>
+    </header>
+
+    <main>
+      <!-- SECTION 1: HERO & INTERACTIVE 3D NODE TOPOLOGY -->
+      <section class="hero-section" id="sec-hero">
+        <div class="hero-intro">
+          <span class="section-kicker">01 · INTERACTIVE 3D NETWORK TOPOLOGY</span>
+          <h1>VPN တစ်ခုသည် သင့်အင်တာနက်ဒေတာကို ဘယ်လိုကာကွယ်ပေးသလဲ</h1>
+          <p>
+            အများသုံးအင်တာနက်ပေါ်တွင် သင့်စက်မှ ပေးပို့လိုက်သော ဒေတာထုပ် (Packets) များသည် Router များနှင့် ISP ကွန်ရက်များကို ဖြတ်သန်းသွားရသည်။
+            အောက်ပါ <strong>3D ကွန်ရက်မြင်ကွင်း</strong> ရှိ Node တစ်ခုချင်းစီကို ထောက်ကြည့်ခြင်း သို့မဟုတ် နှိပ်ကြည့်ခြင်းဖြင့် VPN ဖွင့်ထားချိန်နှင့် ပိတ်ထားချိန် ကွာခြားချက်ကို ကိုယ်တိုင်စမ်းသပ်လေ့လာပါ။
+          </p>
+        </div>
+
+        <div class="hero-workspace">
+          <div class="canvas-frame" id="canvas-frame">
+            <canvas id="vpn-3d-canvas" aria-label="VPN 3D ကွန်ရက်ချိတ်ဆက်မှု ပုံစံငယ်"></canvas>
+            <div class="canvas-overlay-top">
+              <div class="canvas-hint" id="canvas-hint-text">မောက်စ်ဖြင့် ဆွဲလှည့်ကြည့်ပါ · Node များကို နှိပ်၍ စစ်ဆေးပါ</div>
+              <div style="display:flex; gap: var(--space-xs);">
+                <button type="button" class="node-chip" onclick="setCameraPreset('overview')">မြင်ကွင်းစုံ</button>
+                <button type="button" class="node-chip" onclick="setCameraPreset('tunnel')">ဥမင်ပိုင်းကြည့်ရန်</button>
+              </div>
+            </div>
+            <div class="canvas-overlay-bottom" role="group" aria-label="3D Node ရွေးချယ်ရန်">
+              <button type="button" class="node-chip is-selected" data-node="client" onclick="selectHeroNode('client')">Client (192.168.1.10)</button>
+              <button type="button" class="node-chip" data-node="router" onclick="selectHeroNode('router')">Wi-Fi Router (192.168.1.1)</button>
+              <button type="button" class="node-chip" data-node="isp" onclick="selectHeroNode('isp')">ISP (AS 64500)</button>
+              <button type="button" class="node-chip" data-node="vpn" onclick="selectHeroNode('vpn')">VPN Gateway</button>
+              <button type="button" class="node-chip" data-node="dns" onclick="selectHeroNode('dns')">DNS (8.8.8.8)</button>
+              <button type="button" class="node-chip" data-node="web" onclick="selectHeroNode('web')">Web (203.0.113.10)</button>
+            </div>
+          </div>
+
+          <aside class="panel hero-inspector" aria-live="polite">
+            <div class="vpn-switch-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+                <span class="mono-tag">TUNNEL STATE</span>
+                <span class="status-chip is-safe" id="hero-vpn-badge">VPN ဖွင့်ထားသည် · Encrypted</span>
+              </div>
+              <p id="hero-vpn-summary" style="font-size:0.9375rem;">
+                သင့်စက်နှင့် VPN Gateway အကြား ကုဒ်ဝှက်ထားသော ဥမင်လိုဏ်ခေါင်း (Encrypted Tunnel) ချိတ်ဆက်ထားသည်။ ISP နှင့် Wi-Fi ကြားဖြတ်သူများ ဒေတာကို မဖတ်နိုင်ပါ။
+              </p>
+              <button type="button" class="btn btn-primary" id="hero-vpn-toggle" onclick="toggleHeroVpn()">
+                <i data-lucide="shield-check" aria-hidden="true"></i>
+                <span id="hero-vpn-btn-label">VPN ပိတ်ပြီး အခြေအနေစမ်းကြည့်ရန်</span>
+              </button>
+            </div>
+
+            <div class="well node-detail-grid" id="hero-node-inspector">
+              <div class="mono-tag" id="insp-tag">NODE INSPECTOR · CLIENT</div>
+              <h3 id="insp-title">သင့်စက် (Client Device)</h3>
+              <div class="kv-row">
+                <span class="kv-key">ကွန်ရက်လိပ်စာ (IP)</span>
+                <span class="kv-val" id="insp-ip">192.168.1.10</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">VPN ဖွင့်ထားချိန် မြင်နိုင်မှု</span>
+                <span class="kv-val" id="insp-on" style="color:var(--tertiary);">မူရင်းဒေတာ + Tunnel Key</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">VPN ပိတ်ထားချိန် မြင်နိုင်မှု</span>
+                <span class="kv-val" id="insp-off" style="color:var(--warning);">ကာကွယ်မှုမဲ့ Plaintext</span>
+              </div>
+              <p id="insp-desc" style="font-size:0.92rem; margin-top:var(--space-xs);">
+                Virtual Network Adapter (TUN) မှတစ်ဆင့် အထွက်ဒေတာအားလုံးကို စက်အတွင်း၌ပင် ဦးစွာ ကုဒ်ဝှက်ပေးသည်။
+              </p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- SECTION 2: WHAT IS A VPN (VIRTUAL, PRIVATE, NETWORK) -->
+      <section class="study-section reveal-block" id="sec-what">
+        <div class="section-head">
+          <span class="section-kicker">02 · VPN FUNDAMENTALS</span>
+          <h2>VPN ဆိုတာ ဘာလဲ — Virtual, Private, Network ခွဲခြမ်းစိတ်ဖြာမှု</h2>
+          <p>
+            <strong>VPN (Virtual Private Network)</strong> ဆိုသည်မှာ အများသုံးအင်တာနက်ကွန်ရက်ကြီးပေါ်တွင် ရုပ်ပိုင်းဆိုင်ရာ သီးသန့်ကြိုးသွယ်တန်းရန်မလိုဘဲ ကုဒ်ဝှက်စနစ်ဖြင့် တည်ဆောက်ထားသော သီးသန့်ကွန်ရက်လမ်းကြောင်းတစ်ခု ဖြစ်သည်။ အောက်ပါကတ် ၃ ခုကို နှိပ်၍ အသေးစိတ်ဖတ်ရှုပါ။
+          </p>
+        </div>
+
+        <div class="card-grid-3 tilt-stage">
+          <article class="panel tilt-card pillar-card is-expanded" tabindex="0" role="button" aria-expanded="true" onclick="togglePillarCard(this)" onkeydown="handleCardKey(event, this)">
+            <div class="pillar-word">Virtual</div>
+            <h3>ပကတိကြိုးမဲ့ စိတ်ကူးထဲက လမ်းကြောင်း</h3>
+            <p>
+              သီးသန့် Fiber ကြိုးများ သွယ်တန်းရန်မလိုဘဲ ဆော့ဖ်ဝဲနှင့် ကွန်ရက်ပရိုတိုကောများဖြင့် အင်တာနက်ပေါ်တွင် ယာယီသီးသန့်လမ်းကြောင်း ဖန်တီးခြင်းဖြစ်သည်။
+            </p>
+            <div class="pillar-extra">
+              Operating System အတွင်း <strong>TUN (Layer 3)</strong> Virtual Interface တစ်ခု ဖန်တီးပြီး ဘရောက်ဆာနှင့် အက်ပ်အားလုံး၏ Traffic ကို ထို Virtual Adapter ထဲသို့ လမ်းကြောင်းပြောင်းပေးသည်။
+            </div>
+          </article>
+
+          <article class="panel tilt-card pillar-card" tabindex="0" role="button" aria-expanded="false" onclick="togglePillarCard(this)" onkeydown="handleCardKey(event, this)">
+            <div class="pillar-word">Private</div>
+            <h3>ကိုယ်ရေးလုံခြုံမှုနှင့် ကုဒ်ဝှက်စနစ်</h3>
+            <p>
+              ပေးပို့သမျှ ဒေတာတိုင်းကို ခိုင်မာသော Cryptographic Algorithm (AES-256 သို့မဟုတ် ChaCha20) ဖြင့် သော့ခတ်ထားသဖြင့် ပြင်ပလူများ ဖတ်မရနိုင်ပါ။
+            </p>
+            <div class="pillar-extra">
+              အများသုံး Wi-Fi ပေါ်ရှိ တိုက်ခိုက်သူများ၊ ISP များနှင့် အစိုးရ/ကော်ပိုရိတ် စောင့်ကြည့်စနစ်များသည် ကုဒ်ဝှက်ထားသော Ciphertext ကိုသာ မြင်ရပြီး မူရင်းအကြောင်းအရာကို မသိနိုင်ပါ။
+            </div>
+          </article>
+
+          <article class="panel tilt-card pillar-card" tabindex="0" role="button" aria-expanded="false" onclick="togglePillarCard(this)" onkeydown="handleCardKey(event, this)">
+            <div class="pillar-word">Network</div>
+            <h3>ကွန်ရက်ချိတ်ဆက်မှုနှင့် ဝေးလံသောဆာဗာ</h3>
+            <p>
+              သင့်စက်နှင့် အဝေးရှိ VPN Gateway ဆာဗာတို့ကို ချိတ်ဆက်ပေးပြီး ကမ္ဘာ့နေရာအသီးသီးရှိ ဝက်ဘ်ဆိုက်များသို့ လုံခြုံစွာ ဆက်သွယ်ပေးသည်။
+            </p>
+            <div class="pillar-extra">
+              ကုမ္ပဏီတွင်း Remote Access VPN မှသည် အများသုံး Privacy VPN များအထိ စက်တစ်ခုနှင့်တစ်ခု တူညီသော Private LAN ထဲတွင် ရှိနေသကဲ့သို့ လုံခြုံစွာ ဆက်သွယ်နိုင်သည်။
+            </div>
+          </article>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>စောင့်ကြည့်နိုင်သူ (Observer)</th>
+                <th>VPN မသုံးထားချိန် (Exposed)</th>
+                <th>VPN ဖွင့်ထားချိန် (Protected)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Public Wi-Fi ဟက်ကာ</strong></td>
+                <td style="color:var(--data-4);">Plaintext HTTP၊ DNS တောင်းဆိုမှုနှင့် စက်၏ IP ကို ကြားဖြတ်မြင်နိုင်</td>
+                <td style="color:var(--tertiary);">ကုဒ်ဝှက်ထားသော VPN Packets များကိုသာ မြင်ရ (ဖတ်မရ)</td>
+              </tr>
+              <tr>
+                <td><strong>ISP (AS 64500)</strong></td>
+                <td style="color:var(--warning);">ဝင်ကြည့်သည့် ဝက်ဘ်ဆိုက်ဒိုမိန်းအားလုံး၊ အချိန်နှင့် ဒေတာပမာဏကို မှတ်တမ်းယူနိုင်</td>
+                <td style="color:var(--tertiary);">VPN Server IP နှင့် ချိတ်ဆက်ထားကြောင်းသာ သိနိုင် (ဝင်ကြည့်သည့်ဆိုက်ကို မသိ)</td>
+              </tr>
+              <tr>
+                <td><strong>ဦးတည်ဝက်ဘ်ဆိုက် (203.0.113.10)</strong></td>
+                <td style="color:var(--warning);">သင့်မူရင်း Public IP နှင့် တည်နေရာအစစ်ကို မြင်တွေ့နိုင်</td>
+                <td style="color:var(--tertiary);">VPN Gateway ၏ IP လိပ်စာနှင့် တည်နေရာကိုသာ မြင်တွေ့နိုင်</td>
+              </tr>
+              <tr>
+                <td><strong>VPN ဝန်ဆောင်မှုပေးသူ</strong></td>
+                <td>မသက်ဆိုင် (ချိတ်ဆက်ထားခြင်းမရှိ)</td>
+                <td style="color:var(--primary);">သင့် IP နှင့် Traffic ကို မြင်နိုင်၍ Audited No-Logs Policy ရှိရန် အရေးကြီး</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 3: WHY USE A VPN -->
+      <section class="study-section reveal-block" id="sec-why">
+        <div class="section-head">
+          <span class="section-kicker">03 · CORE BENEFITS</span>
+          <h2>VPN ကို ဘာကြောင့် အသုံးပြုသင့်သလဲ — အဓိက အကျိုးကျေးဇူး ၄ ချက်</h2>
+          <p>
+            VPN သည် ပထဝီဝင်ကန့်သတ်ချက် ကျော်လွှားရန်တစ်ခုတည်းသာမက ဒစ်ဂျစ်တယ်လုံခြုံရေး၏ အခြေခံအုတ်မြစ် ၄ ခုကို တစ်ပြိုင်နက် ပံ့ပိုးပေးသည်။
+          </p>
+        </div>
+
+        <div class="card-grid-2 tilt-stage">
+          <div class="panel tilt-card metric-tile">
+            <span class="mono-tag">PILLAR 01 · DATA ENCRYPTION</span>
+            <div class="metric-big">AES-256 / ChaCha20</div>
+            <h3>ဒေတာကုဒ်ဝှက်ကာကွယ်ခြင်း</h3>
+            <p>
+              သင့်စက်မှ ထွက်ခွာသော ဒေတာတိုင်းကို စစ်ဘက်အဆင့်နှင့် ခေတ်မီ Cryptographic Cipher များဖြင့် ကုဒ်ဝှက်ပေးသည်။ Key မရှိဘဲ Bruteforce ဖြင့် ဖောက်ထွင်းရန် လက်တွေ့မဖြစ်နိုင်ပါ။
+            </p>
+            <div class="metric-sub">Plaintext မှ Ciphertext သို့ အလိုအလျောက် ပြောင်းလဲမှု</div>
+          </div>
+
+          <div class="panel tilt-card metric-tile">
+            <span class="mono-tag">PILLAR 02 · IP MASKING</span>
+            <div class="metric-big">203.0.113.10 ← VPN IP</div>
+            <h3>IP လိပ်စာ ဖုံးကွယ်ပေးခြင်း</h3>
+            <p>
+              IP လိပ်စာသည် အင်တာနက်ပေါ်ရှိ သင့်အိမ်လိပ်စာနှင့် တူသည်။ VPN သည် သင့်မူရင်း IP ကို ဖုံးကွယ်ထားပြီး VPN ဆာဗာ၏ IP ဖြင့်သာ အင်တာနက်ပေါ်တွင် လှုပ်ရှားစေသည်။
+            </p>
+            <div class="metric-sub">တည်နေရာခြေရာခံမှုနှင့် Targeted Ads များကို လျှော့ချပေးသည်</div>
+          </div>
+
+          <div class="panel tilt-card metric-tile">
+            <span class="mono-tag">PILLAR 03 · NO-LOGS POLICY</span>
+            <div class="metric-big">RAM-Only · Zero Disk</div>
+            <h3>မှတ်တမ်းမသိမ်းဆည်းရေး မူဝါဒ</h3>
+            <p>
+              ယုံကြည်စိတ်ချရသော VPN များသည် အသုံးပြုသူ၏ Browsing History၊ DNS Queries နှင့် Session IP များကို Hard Drive တွင် မသိမ်းဆည်းဘဲ RAM-only ဆာဗာများဖြင့် လည်ပတ်ကာ Third-Party Audit ခံယူကြသည်။
+            </p>
+            <div class="metric-sub">ဆာဗာပါဝါပိတ်လိုက်သည်နှင့် ယာယီမှတ်တမ်းအားလုံး ပျောက်ကွယ်သည်</div>
+          </div>
+
+          <div class="panel tilt-card metric-tile">
+            <span class="mono-tag">PILLAR 04 · ONLINE FREEDOM</span>
+            <div class="metric-big">Open Internet Access</div>
+            <h3>အွန်လိုင်းလွတ်လပ်ခွင့်နှင့် ဆင်ဆာကျော်လွှားမှု</h3>
+            <p>
+              နိုင်ငံ/ကွန်ရက်အလိုက် ပိတ်ဆို့ထားသော ပညာရေးနှင့် သတင်းအချက်အလက်ဆိုက်များကို ဝင်ရောက်နိုင်ခြင်း၊ ISP ၏ ရည်ရွယ်ချက်ရှိရှိ နှေးကွေးစေမှု (Bandwidth Throttling) ကို ရှောင်ရှားနိုင်ခြင်းတို့ ရရှိစေသည်။
+            </p>
+            <div class="metric-sub">လုံခြုံပြီး ကန့်သတ်မှုကင်းသော သတင်းအချက်အလက် စီးဆင်းမှု</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: DEFENSE AGAINST CYBER ATTACKS -->
+      <section class="study-section reveal-block" id="sec-defense">
+        <div class="section-head">
+          <span class="section-kicker">04 · THREAT DEFENSE LAB</span>
+          <h2>ဆိုက်ဘာတိုက်ခိုက်မှုများမှ ကာကွယ်ခြင်း — တိုက်ခိုက်မှုပုံစံ ၃ မျိုး စမ်းသပ်ခန်း</h2>
+          <p>
+            အောက်ပါ ခြိမ်းခြောက်မှု ၃ မျိုးမှ တစ်ခုကို ရွေးချယ်ပြီး <strong>VPN ကာကွယ်မှု အဖွင့်/အပိတ်</strong> ခလုတ်ကို နှိပ်ကာ တိုက်ခိုက်သူ မြင်ရသည့် ဒေတာအခြေအနေကို နှိုင်းယှဉ်ကြည့်ပါ။
+          </p>
+        </div>
+
+        <div class="panel" style="display:grid; gap:var(--space-lg);">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-md);">
+            <div class="threat-tabs" role="tablist" aria-label="ဆိုက်ဘာခြိမ်းခြောက်မှု အမျိုးအစားများ">
+              <button type="button" class="btn is-active" id="tab-mitm" onclick="selectThreat('mitm')">၁. Public Wi-Fi MITM တိုက်ခိုက်မှု</button>
+              <button type="button" class="btn" id="tab-isp" onclick="selectThreat('isp')">၂. ISP Tracking နှင့် Throttling</button>
+              <button type="button" class="btn" id="tab-surv" onclick="selectThreat('surv')">၃. Corporate / Government Surveillance</button>
+            </div>
+            <button type="button" class="btn btn-safe" id="threat-defense-btn" onclick="toggleThreatDefense()">
+              <i data-lucide="shield" aria-hidden="true"></i>
+              <span id="threat-defense-label">ကာကွယ်မှုအခြေအနေ- VPN ဖွင့်ထားသည်</span>
+            </button>
+          </div>
+
+          <div class="threat-arena" aria-live="polite">
+            <div class="threat-diagram-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+                <span class="mono-tag" id="threat-code">VECTOR · PUBLIC WI-FI MITM</span>
+                <span class="status-chip is-safe" id="threat-status-badge">ကာကွယ်နိုင်သည်</span>
+              </div>
+              <h3 id="threat-title">အများသုံး Wi-Fi ကြားဖြတ်တိုက်ခိုက်မှု (Man-in-the-Middle)</h3>
+              <p id="threat-explain">
+                ကော်ဖီဆိုင်၊ လေဆိပ်နှင့် ဟိုတယ် Wi-Fi များတွင် ဟက်ကာသည် အတုအယောင် Wi-Fi (Evil Twin AP) သို့မဟုတ် ARP Spoofing ဖြင့် Client နှင့် Router (192.168.1.1) ကြား ဝင်ရောက်ကာ ဒေတာခိုးယူနိုင်သည်။
+              </p>
+              <div class="well">
+                <div class="mono-tag" style="margin-bottom:var(--space-xs);">တိုက်ခိုက်သူ / စောင့်ကြည့်သူ မြင်ရသည့် Wire Packet:</div>
+                <div class="packet-preview" id="threat-packet-view"></div>
+              </div>
+            </div>
+
+            <div class="well" style="display:grid; gap:var(--space-md);">
+              <span class="mono-tag">DEFENSE MECHANISM</span>
+              <h3 id="threat-defense-heading">VPN က ဘယ်လို တားဆီးကာကွယ်သလဲ</h3>
+              <ul id="threat-defense-points" style="margin:0; padding-left:1.25rem; display:grid; gap:var(--space-sm); color:var(--on-surface-variant);"></ul>
+              <div style="padding-top:var(--space-sm); border-top:var(--hairline); font-size:0.875rem; color:var(--on-surface-variant);" id="threat-caveat"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: HOW VPN WORKS (SCROLLYTELLING PIN CORE) -->
+      <section class="study-section" id="sec-how">
+        <div class="section-head">
+          <span class="section-kicker">05 · SCROLL-DRIVEN ARCHITECTURE WALKTHROUGH</span>
+          <h2>VPN ဘယ်လို အလုပ်လုပ်သလဲ — ကုဒ်ဝှက်ဥမင်လိုဏ်ခေါင်း အဆင့် (၅) ဆင့်</h2>
+          <p>
+            အောက်သို့ Scroll ဆွဲ၍ ဖတ်ရှုသွားသည်နှင့်အမျှ ဘယ်ဘက်ရှိ <strong>Packet Encapsulation နှင့် Traffic Routing</strong> ပုံကြမ်းသည် အဆင့်အလိုက် ပြောင်းလဲပြသသွားမည် ဖြစ်သည်။
+          </p>
+        </div>
+
+        <div class="scrolly">
+          <figure class="scrolly-graphic" aria-label="VPN Tunneling နှင့် Encapsulation အဆင့်ဆင့် ပုံစံငယ်">
+            <div class="tunnel-vis-panel">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+                <span class="mono-tag" id="scrolly-step-tag">STEP 1 / 5 · CLIENT ENCRYPTION</span>
+                <span class="status-chip is-safe" id="scrolly-badge">TUN Adapter Active</span>
+              </div>
+              <h3 id="scrolly-vis-title">စက်အတွင်း ဒေတာထုပ် ပြင်ဆင်ကုဒ်ဝှက်ခြင်း</h3>
+
+              <div class="scrolly-svg-box">
+                <svg viewBox="0 0 640 165" width="100%" height="165" role="img" aria-label="Client မှ Web Server သို့ Packet ဖြတ်သန်းပုံ">
+                  <defs>
+                    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                      <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)"></path>
+                    </marker>
+                    <marker id="arrowSage" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                      <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--tertiary)"></path>
+                    </marker>
+                  </defs>
+                  <!-- Tunnel Pipe -->
+                  <rect id="svg-tunnel-pipe" x="55" y="48" width="380" height="58" rx="28" fill="none" stroke="var(--primary)" stroke-width="2" stroke-dasharray="6 4" opacity="0.35"></rect>
+                  <text x="245" y="36" text-anchor="middle" fill="var(--primary)" font-size="11" font-family="Geist Mono, monospace">ENCRYPTED VPN TUNNEL (UDP)</text>
+
+                  <!-- Base Links -->
+                  <line x1="75" y1="77" x2="215" y2="77" stroke="var(--outline)" stroke-width="2"></line>
+                  <line x1="255" y1="77" x2="405" y2="77" stroke="var(--outline)" stroke-width="2"></line>
+                  <line x1="445" y1="77" x2="565" y2="77" stroke="var(--outline)" stroke-width="2"></line>
+
+                  <!-- Active Path Highlight -->
+                  <line id="svg-active-link" x1="75" y1="77" x2="215" y2="77" stroke="var(--tertiary)" stroke-width="4" marker-end="url(#arrowSage)"></line>
+
+                  <!-- Nodes -->
+                  <g id="svg-node-client">
+                    <circle cx="55" cy="77" r="22" fill="var(--surface-container-high)" stroke="var(--primary)" stroke-width="2"></circle>
+                    <text x="55" y="81" text-anchor="middle" fill="var(--on-surface)" font-size="10" font-family="Geist Mono, monospace">CLIENT</text>
+                    <text x="55" y="122" text-anchor="middle" fill="var(--on-surface-variant)" font-size="10" font-family="Geist Mono, monospace">192.168.1.10</text>
+                  </g>
+                  <g id="svg-node-isp">
+                    <circle cx="235" cy="77" r="22" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="2"></circle>
+                    <text x="235" y="81" text-anchor="middle" fill="var(--on-surface)" font-size="10" font-family="Geist Mono, monospace">ISP</text>
+                    <text x="235" y="122" text-anchor="middle" fill="var(--on-surface-variant)" font-size="10" font-family="Geist Mono, monospace">AS 64500</text>
+                  </g>
+                  <g id="svg-node-vpn">
+                    <circle cx="425" cy="77" r="22" fill="var(--surface-container-high)" stroke="var(--tertiary)" stroke-width="2"></circle>
+                    <text x="425" y="81" text-anchor="middle" fill="var(--on-surface)" font-size="10" font-family="Geist Mono, monospace">VPN</text>
+                    <text x="425" y="122" text-anchor="middle" fill="var(--on-surface-variant)" font-size="10" font-family="Geist Mono, monospace">Gateway</text>
+                  </g>
+                  <g id="svg-node-web">
+                    <circle cx="585" cy="77" r="22" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="2"></circle>
+                    <text x="585" y="81" text-anchor="middle" fill="var(--on-surface)" font-size="10" font-family="Geist Mono, monospace">WEB</text>
+                    <text x="585" y="122" text-anchor="middle" fill="var(--on-surface-variant)" font-size="10" font-family="Geist Mono, monospace">203.0.113.10</text>
+                  </g>
+                  <text id="svg-packet-caption" x="320" y="152" text-anchor="middle" fill="var(--primary)" font-size="11" font-family="Noto Sans Myanmar, sans-serif"></text>
+                </svg>
+              </div>
+
+              <div class="encap-stack" aria-label="Packet Encapsulation အလွှာများ">
+                <div class="mono-tag" style="margin-bottom:var(--space-xs);">PACKET ENCAPSULATION ANATOMY (အထုပ်အပိုးဖွဲ့စည်းပုံ)</div>
+                <div class="encap-layer layer-outer" id="layer-outer">
+                  <span>၁. Outer Tunnel IP + UDP Header</span>
+                  <span class="mono-tag">Client → VPN Gateway:51820</span>
+                </div>
+                <div class="encap-layer layer-crypto" id="layer-crypto">
+                  <span>၂. Cryptographic Seal (Auth Tag)</span>
+                  <span class="mono-tag">ChaCha20-Poly1305 / ESP</span>
+                </div>
+                <div class="encap-layer layer-inner" id="layer-inner">
+                  <span>၃. Encrypted Inner IP Header</span>
+                  <span class="mono-tag">10.0.0.2 → 203.0.113.10</span>
+                </div>
+                <div class="encap-layer layer-inner" id="layer-payload">
+                  <span>၄. Application Payload (HTTP/DNS)</span>
+                  <span class="mono-tag" id="layer-payload-val">GET / · Encrypted</span>
+                </div>
+              </div>
+            </div>
+          </figure>
+
+          <div class="steps" id="steps"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 6: PROTOCOL EXPLORER & STEP-BY-STEP TECHNICAL GUIDES -->
+      <section class="study-section reveal-block" id="sec-protocols">
+        <div class="section-head">
+          <span class="section-kicker">06 · PROTOCOL EXPLORER TECHNICAL GUIDE</span>
+          <h2>VPN နှင့် အင်တာနက်လုံခြုံရေး ပရိုတိုကောများ နှိုင်းယှဉ်လေ့လာမှု</h2>
+          <p>
+            Protocol Explorer မှ WireGuard၊ IPsec (IKEv2 + ESP)၊ TLS/SSL (HTTPS) နှင့် DNS / DoH တို့၏ တကယ့်လက်တွေ့ Packet အဆင့်ဆင့် အလုပ်လုပ်ပုံကို အောက်တွင် ရွေးချယ်စစ်ဆေးပါ။
+          </p>
+        </div>
+
+        <div class="panel" style="display:grid; gap:var(--space-lg);">
+          <div class="proto-controls" role="tablist" aria-label="ပရိုတိုကော ရွေးချယ်ရန်">
+            <button type="button" class="btn is-active" id="pbtn-wireguard" onclick="selectProtocol('wireguard')">WireGuard (ခေတ်မီ VPN)</button>
+            <button type="button" class="btn" id="pbtn-ipsec" onclick="selectProtocol('ipsec')">IPsec (IKEv2 &amp; ESP)</button>
+            <button type="button" class="btn" id="pbtn-tls" onclick="selectProtocol('tls')">TLS/SSL &amp; HTTPS</button>
+            <button type="button" class="btn" id="pbtn-doh" onclick="selectProtocol('doh')">DNS vs DoH</button>
+          </div>
+
+          <div class="proto-layout">
+            <div style="display:grid; gap:var(--space-md);">
+              <div class="well" style="display:grid; gap:var(--space-xs);">
+                <div class="mono-tag" id="proto-meta">LAYER 3 TUNNEL · UDP PORT 51820</div>
+                <h3 id="proto-title">WireGuard — မြန်ဆန်ကျစ်လျစ်သော ခေတ်မီ VPN</h3>
+                <p id="proto-overview" style="font-size:0.9375rem;"></p>
+              </div>
+              <div class="proto-steps-list" id="proto-steps-list"></div>
+            </div>
+
+            <div style="display:grid; gap:var(--space-md);">
+              <div class="well" style="display:grid; gap:var(--space-xs);" aria-live="polite">
+                <span class="mono-tag" id="proto-step-tag">STEP DETAIL</span>
+                <h3 id="proto-step-heading"></h3>
+                <p id="proto-step-body" style="color:var(--on-surface);"></p>
+              </div>
+
+              <div class="packet-toolbar">
+                <span class="mono-tag">PACKET FLOW CAPTURE</span>
+                <div style="display:flex; gap:var(--space-xs);">
+                  <button type="button" class="btn" onclick="stepPacketCapture(-1)">‹ ရှေ့တစ်ဆင့်</button>
+                  <button type="button" class="btn btn-primary" id="packet-play-btn" onclick="togglePacketPlay()">▶ Play Flow</button>
+                  <button type="button" class="btn" onclick="stepPacketCapture(1)">နောက်တစ်ဆင့် ›</button>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Time</th>
+                      <th>Source → Destination</th>
+                      <th>Proto</th>
+                      <th>Info</th>
+                      <th class="num-col">Size</th>
+                    </tr>
+                  </thead>
+                  <tbody id="packet-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Proxy vs VPN Comparison -->
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>နည်းပညာ</th>
+                <th>Default Port</th>
+                <th>အလုပ်လုပ်သည့် အဆင့်</th>
+                <th>ကုဒ်ဝှက်စနစ် (Encryption)</th>
+                <th>VPN နှင့် ကွာခြားချက်</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>HTTP Forward Proxy</strong></td>
+                <td class="mono-tag">8080</td>
+                <td>Application (Browser သာ)</td>
+                <td style="color:var(--warning);">HTTP အတွက် Plaintext (HTTPS အတွက် CONNECT tunnel)</td>
+                <td>Browser Traffic ကိုသာ လွှဲပေးပြီး OS တစ်ခုလုံးကို မကာကွယ်ပါ</td>
+              </tr>
+              <tr>
+                <td><strong>SOCKS5 Proxy</strong></td>
+                <td class="mono-tag">1080</td>
+                <td>Session / App Level</td>
+                <td style="color:var(--warning);">မူလအားဖြင့် ကုဒ်မဝှက်ပါ (IP ပြောင်းရန်သာ)</td>
+                <td>TCP/UDP app များကို လွှဲပေးသော်လည်း System-wide encryption မပါဝင်ပါ</td>
+              </tr>
+              <tr>
+                <td><strong>WireGuard / IPsec VPN</strong></td>
+                <td class="mono-tag">51820 / 4500</td>
+                <td>OS Virtual Adapter (Layer 3)</td>
+                <td style="color:var(--tertiary);">ChaCha20-Poly1305 / AES-GCM (Full Encryption)</td>
+                <td>စက်တစ်ခုလုံး၏ Traffic၊ DNS နှင့် IP အားလုံးကို Tunnel အတွင်းမှ ကာကွယ်သည်</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 7: INTERACTIVE KNOWLEDGE CHECK & SECURITY CHECKLIST -->
+      <section class="study-section reveal-block" id="sec-quiz">
+        <div class="section-head">
+          <span class="section-kicker">07 · KNOWLEDGE CHECK &amp; SECURITY AUDIT</span>
+          <h2>အသိပညာစစ်ဆေးခြင်း မေးခွန်းများနှင့် ကိုယ်ပိုင်လုံခြုံရေး စစ်ဆေးမှု</h2>
+          <p>
+            သင်ခန်းစာများမှ နားလည်သဘောပေါက်မှုကို မေးခွန်း ၈ ခုဖြင့် စမ်းသပ်စစ်ဆေးပါ။ သင်၏ ရမှတ်နှင့် စစ်ဆေးမှုမှတ်တမ်းများကို အလိုအလျောက် သိမ်းဆည်းထားပေးမည် ဖြစ်သည်။
+          </p>
+        </div>
+
+        <div class="quiz-grid">
+          <div class="panel quiz-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+              <span class="mono-tag" id="quiz-counter">မေးခွန်း 1 / 8</span>
+              <span class="status-chip is-safe" id="quiz-score-badge">ရမှတ်: 0 / 8</span>
+            </div>
+            <h3 id="quiz-question-text"></h3>
+            <div class="quiz-options" id="quiz-options-list"></div>
+            <div class="quiz-feedback" id="quiz-feedback" aria-live="polite">
+              <strong id="quiz-feedback-title"></strong>
+              <p id="quiz-feedback-body"></p>
+            </div>
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:var(--space-sm);">
+              <div style="display:flex; gap:var(--space-sm);">
+                <button type="button" class="btn" id="quiz-prev-btn" onclick="moveQuiz(-1)">‹ ရှေ့မေးခွန်း</button>
+                <button type="button" class="btn btn-primary" id="quiz-next-btn" onclick="moveQuiz(1)">နောက်မေးခွန်း ›</button>
+              </div>
+              <button type="button" class="btn btn-warn" id="quiz-reset-btn" onclick="resetQuiz(this)">အစမှပြန်ဖြေရန်</button>
+            </div>
+          </div>
+
+          <aside class="panel" style="display:grid; gap:var(--space-md);">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+              <span class="mono-tag">SECURITY CHECKLIST</span>
+              <span class="mono-tag" id="checklist-count">0 / 5 ပြီးစီး</span>
+            </div>
+            <h3>လက်တွေ့ VPN လုံခြုံရေး စစ်ဆေးချက်</h3>
+            <p style="font-size:0.9375rem;">
+              VPN အသုံးပြုရာတွင် အမှန်တကယ် လုံခြုံမှုရှိစေရန် အောက်ပါအချက်များကို စစ်ဆေးအသုံးပြုပါ။
+            </p>
+            <div id="checklist-container" style="display:grid; gap:var(--space-sm);"></div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div><strong>ကိုးကားအရင်းအမြစ်များ-</strong> VPN Architecture &amp; Digital Privacy၊ VPN Security Guide နှင့် Protocol Explorer (WireGuard, IPsec, TLS/SSL, DNS/DoH, Proxy) နည်းပညာမှတ်တမ်းများမှ စုစည်းတင်ပြထားသည်။</div>
+      <div>ဤစာမျက်နှာသည် ပညာရေးနှင့် နည်းပညာလေ့လာမှုအတွက် တည်ဆောက်ထားခြင်း ဖြစ်သည်။</div>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATA MODELS (Using template literals for all strings per defensive JS)
+    // =========================================================================
+    const HERO_NODES = {
+      client: {
+        tag: `NODE INSPECTOR · CLIENT`,
+        title: `သင့်စက် (Client Device)`,
+        ip: `192.168.1.10`,
+        onText: `မူရင်းဒေတာ + TUN Virtual Adapter`,
+        offText: `ကာကွယ်မှုမဲ့ Plaintext Traffic`,
+        desc: `VPN Client ဆော့ဖ်ဝဲသည် Operating System အတွင်း TUN Adapter ဖန်တီးပြီး ဒေတာစတင်ထွက်ခွာချိန်ကတည်းက ကုဒ်ဝှက်ပေးသည်။`
+      },
+      router: {
+        tag: `NODE INSPECTOR · LOCAL WI-FI ROUTER`,
+        title: `အများသုံး / အိမ်သုံး Wi-Fi Router`,
+        ip: `192.168.1.1`,
+        onText: `UDP Port 51820 Encrypted Packets`,
+        offText: `DNS Queries + unencrypted HTTP`,
+        desc: `အများသုံး Wi-Fi များတွင် ကြားဖြတ်တိုက်ခိုက်သူ (MITM) ရှိနေသော်လည်း VPN ဖွင့်ထားပါက ကုဒ်ဝှက်ပြီးသား ထုပ်ပိုးမှုကိုသာ မြင်ရသည်။`
+      },
+      isp: {
+        tag: `NODE INSPECTOR · ISP ROUTER`,
+        title: `အင်တာနက်ဝန်ဆောင်မှုပေးသူ (ISP)`,
+        ip: `AS 64500`,
+        onText: `VPN Server IP သို့ ချိတ်ဆက်မှုသာ`,
+        offText: `ဝင်ကြည့်သည့် ဝက်ဘ်ဆိုက်အားလုံး`,
+        desc: `ISP သည် ပုံမှန်အားဖြင့် သင်ဝင်ရောက်သည့် ဒိုမိန်းနှင့် Metadata များကို ခြေရာခံနိုင်သော်လည်း VPN ဥမင်အတွင်းရှိ အကြောင်းအရာကို မမြင်နိုင်ပါ။`
+      },
+      vpn: {
+        tag: `NODE INSPECTOR · VPN GATEWAY`,
+        title: `VPN Gateway ဆာဗာ`,
+        ip: `198.51.100.42`,
+        onText: `Outer Header ဖြည်ပြီး NAT ပြုလုပ်`,
+        offText: `ချိတ်ဆက်မှု မဖြတ်သန်းပါ`,
+        desc: `ကုဒ်ဝှက်ထားသော Packet ကို လက်ခံဖြည်ချပြီး သင့် IP အစား ၎င်း၏ IP လိပ်စာဖြင့် ဦးတည်ဝက်ဘ်ဆိုက်သို့ ဆက်လက်ပေးပို့သည်။`
+      },
+      dns: {
+        tag: `NODE INSPECTOR · DNS RESOLVER`,
+        title: `DNS ရှာဖွေရေးဆာဗာ`,
+        ip: `8.8.8.8`,
+        onText: `VPN Tunnel အတွင်းမှ လျှို့ဝှက်ရှာဖွေ`,
+        offText: `Plaintext DNS Query (ISP မြင်နိုင်)`,
+        desc: `ဒိုမိန်းအမည် (example.com) ကို IP လိပ်စာအဖြစ် ပြောင်းလဲပေးသည်။ VPN ဖွင့်ထားပါက DNS Leak မဖြစ်စေရန် Tunnel အတွင်းမှသာ ပို့ဆောင်သည်။`
+      },
+      web: {
+        tag: `NODE INSPECTOR · TARGET SERVER`,
+        title: `ဦးတည်ဝက်ဘ်ဆိုက်ဆာဗာ`,
+        ip: `203.0.113.10`,
+        onText: `VPN Gateway ၏ IP ကိုသာ မြင်ရ`,
+        offText: `သင့်မူရင်း Public IP ကို မြင်ရ`,
+        desc: `ဝက်ဘ်ဆိုက်ဆာဗာသည် တောင်းဆိုမှုအတွက် HTML/Data များ ပြန်ပေးသော်လည်း သင့်တကယ့်တည်နေရာနှင့် IP အစစ်ကို မသိရှိနိုင်ပါ။`
+      }
+    };
+
+    const THREAT_DATA = {
+      mitm: {
+        code: `VECTOR · PUBLIC WI-FI MITM`,
+        title: `အများသုံး Wi-Fi ကြားဖြတ်တိုက်ခိုက်မှု (Man-in-the-Middle)`,
+        explain: `ကော်ဖီဆိုင်၊ လေဆိပ်နှင့် ဟိုတယ် Wi-Fi များတွင် ဟက်ကာသည် အတုအယောင် Wi-Fi (Evil Twin AP) သို့မဟုတ် ARP Spoofing ဖြင့် Client နှင့် Router (192.168.1.1) ကြား ဝင်ရောက်ကာ ဒေတာခိုးယူနိုင်သည်။`,
+        onPacket: `[SRC 192.168.1.10:51820 → DST 198.51.100.42:51820] UDP Payload: 8f9c2a10e47b... (ChaCha20-Poly1305 Ciphertext · ဖတ်မရပါ)`,
+        offPacket: `[SRC 192.168.1.10 → DST 203.0.113.10] HTTP GET /login?user=mgmg · DNS Query: bank.example.com (Plaintext · ခိုးယူနိုင်)`,
+        points: [
+          `Client စက်အတွင်း၌ပင် TUN Interface မှတစ်ဆင့် ကုဒ်ဝှက်ပြီးဖြစ်၍ Router သို့ မရောက်မီကပင် ဒေတာလုံခြုံသည်။`,
+          `ARP Spoofing သို့မဟုတ် Packet Sniffing ပြုလုပ်သော်လည်း ဟက်ကာသည် Ciphertext ကိုသာ ဖမ်းယူနိုင်သည်။`,
+          `Authentication Tag (Poly1305 / AES-GCM) ကြောင့် လမ်းခရီး၌ Packet ကို ပြင်ဆင်ပြောင်းလဲပါက ချက်ချင်းပယ်ချသည်။`
+        ],
+        caveat: `သတိပြုရန်- အချို့ Captive Portal ဝင်ရောက်ချိန်တွင် ယာယီချိတ်ဆက်မှုလိုအပ်နိုင်ပြီး ဝင်ပြီးသည်နှင့် VPN Kill Switch ကို ဖွင့်ထားသင့်သည်။`
+      },
+      isp: {
+        code: `VECTOR · ISP TRACKING & THROTTLING`,
+        title: `ISP ၏ ခြေရာခံစောင့်ကြည့်မှုနှင့် မြန်နှုန်းကန့်သတ်မှု`,
+        explain: `ISP (AS 64500) သည် သင်၏ DNS တောင်းဆိုမှုများနှင့် SNI/IP ချိတ်ဆက်မှုများကို မြင်တွေ့နိုင်သဖြင့် ဝင်ရောက်ကြည့်ရှုမှုမှတ်တမ်း သိမ်းဆည်းခြင်းနှင့် Streaming/Gaming Traffic ကို နှေးကွေးစေခြင်း ပြုလုပ်နိုင်သည်။`,
+        onPacket: `[ISP AS 64500 Log] 192.168.1.10 ↔ 198.51.100.42 (Encrypted Tunnel · Content & Destination Unknown)`,
+        offPacket: `[ISP AS 64500 Log] 192.168.1.10 → DNS 8.8.8.8 (stream.example.com) → 203.0.113.10:443 [Throttled]`,
+        points: [
+          `DNS Queries များကို Local ISP Resolver ထံ မပို့ဘဲ VPN Tunnel အတွင်းမှ Private DNS ထံ ပေးပို့သဖြင့် DNS Leak ကာကွယ်သည်။`,
+          `Traffic အမျိုးအစား (Video, VoIP, Download) ကို ISP က မခွဲခြားနိုင်၍ Content-based Bandwidth Throttling မလုပ်နိုင်ပါ။`,
+          `Multiple Users များ မျှဝေသုံးစွဲသော VPN IP ကြောင့် တစ်ဦးချင်း ခြေရာခံရန် ခက်ခဲစေသည်။`
+        ],
+        caveat: `သတိပြုရန်- ISP သည် သင် VPN အသုံးပြုနေချိန်နှင့် ဒေတာပမာဏ စုစုပေါင်းကိုမူ မြင်နိုင်ဆဲဖြစ်သည်။`
+      },
+      surv: {
+        code: `VECTOR · MASS SURVEILLANCE & DPI`,
+        title: `ကော်ပိုရိတ်နှင့် အစိုးရ စောင့်ကြည့်ထောက်လှမ်းမှု`,
+        explain: `Deep Packet Inspection (DPI) ကိရိယာများနှင့် Mass Metadata Retention စနစ်များသည် ကွန်ရက်ပေါ်ရှိ Unencrypted Headers များနှင့် TLS SNI များကို ခွဲခြမ်းစိတ်ဖြာ၍ ခြေရာခံနိုင်သည်။`,
+        onPacket: `[DPI Sensor] Encrypted Tunnel Stream · Inner IP, Target Domain & Payload Completely Sealed`,
+        offPacket: `[DPI Sensor] ClientHello SNI=news.example.com · Destination=203.0.113.10 · Metadata Logged`,
+        points: [
+          `HTTPS (TLS) တစ်ခုတည်းသုံးလျှင်ပင် Server Name Indication (SNI) နှင့် ဦးတည် IP ကို DPI က မြင်နိုင်သော်လည်း VPN သည် ယင်းတို့ကို Tunnel အတွင်း ဖုံးအုပ်ပေးသည်။`,
+          `Perfect Forward Secrecy (PFS) နှင့် ပုံမှန် Key Rotation ကြောင့် ယခင် Packet များကို သိမ်းဆည်းထားသော်လည်း နောက်ပိုင်းတွင် ပြန်ဖော်၍မရနိုင်ပါ။`,
+          `RAM-only ဆာဗာများနှင့် Audited No-Logs Policy သည် ဥပဒေကြောင်းအရ သိမ်းဆည်းစစ်ဆေးခံရလျှင်ပင် မှတ်တမ်းမကျန်စေရန် ကာကွယ်ပေးသည်။`
+        ],
+        caveat: `သတိပြုရန်- ဘရောက်ဆာ Cookies နှင့် Account Login များမှတစ်ဆင့် ခြေရာခံနိုင်သေးသဖြင့် Private Browsing နှင့် တွဲဖက်အသုံးပြုသင့်သည်။`
+      }
+    };
+
+    const SCROLLY_STEPS = [
+      {
+        tag: `STEP 1 / 5 · CLIENT ENCRYPTION`,
+        badge: `TUN Adapter Active`,
+        visTitle: `အဆင့် (၁) — စက်အတွင်း ဒေတာထုပ် ပြင်ဆင်ကုဒ်ဝှက်ခြင်း`,
+        title: `စက်အတွင်းမှ စတင်ကုဒ်ဝှက်ခြင်း (Local Encryption)`,
+        body: `သင်သည် ဝက်ဘ်ဆိုက်တစ်ခု (203.0.113.10) သို့ ဝင်ရောက်လိုက်သည်နှင့် Operating System ၏ Virtual Network Adapter (TUN) သည် မူရင်း IP Packet ကို ဖမ်းယူလိုက်သည်။ ထို့နောက် ChaCha20 သို့မဟုတ် AES-256 ကုဒ်ဝှက်သော့ဖြင့် မဖတ်နိုင်အောင် ချက်ချင်းသော့ခတ်သည်။`,
+        activeLayers: [`layer-inner`, `layer-payload`, `layer-crypto`],
+        payloadText: `GET / · Encrypted Ciphertext`,
+        svgPipeOpacity: `0.45`,
+        linkX1: `75`, linkX2: `135`,
+        caption: `Client (192.168.1.10) တွင် မူရင်း Packet ကို ကုဒ်ဝှက်နေသည်`
+      },
+      {
+        tag: `STEP 2 / 5 · ENCAPSULATION`,
+        badge: `Packet-in-Packet`,
+        visTitle: `အဆင့် (၂) — ထုပ်ပိုးမြှုပ်နှံခြင်း (Tunneling Encapsulation)`,
+        title: `Packet အတွင်း နောက်ထပ် Packet ထုပ်ပိုးခြင်း`,
+        body: `ကုဒ်ဝှက်ပြီးသား မူရင်း Packet ကို "Packet inside a Packet" ပုံစံဖြင့် Outer VPN IP Header နှင့် UDP Header အသစ်ဖြင့် ထပ်မံထုပ်ပိုးသည်။ ဤနည်းဖြင့် မူရင်းဦးတည်ရာ 203.0.113.10 ကို ဖုံးကွယ်ပြီး VPN Gateway ဆာဗာသို့သာ လိပ်မူလိုက်သည်။`,
+        activeLayers: [`layer-outer`, `layer-crypto`, `layer-inner`, `layer-payload`],
+        payloadText: `Sealed Inside UDP:51820`,
+        svgPipeOpacity: `0.75`,
+        linkX1: `75`, linkX2: `208`,
+        caption: `Outer Header အသစ်ဖြင့် ထုပ်ပိုး၍ ဥမင်အတွင်းသို့ ဝင်ရောက်သည်`
+      },
+      {
+        tag: `STEP 3 / 5 · ISP TRANSIT`,
+        badge: `ISP Blind Transit`,
+        visTitle: `အဆင့် (၃) — ISP နှင့် အများသုံးကွန်ရက်ကို ဖြတ်သန်းခြင်း`,
+        title: `ISP Router (AS 64500) ကို လုံခြုံစွာ ဖြတ်ကျော်ခြင်း`,
+        body: `ထုပ်ပိုးပြီးသား Packet သည် Wi-Fi Router နှင့် ISP Router (AS 64500) များကို ဖြတ်သန်းသွားသည်။ ISP သည် အပြင်ဘက် Outer Header ဖြစ်သော VPN Gateway လိပ်စာကိုသာ ဖတ်ရှုလမ်းညွှန်ပေးနိုင်ပြီး အတွင်းရှိ မည်သည့်ဆိုက်သို့သွားသည်ကို လုံးဝမသိနိုင်ပါ။`,
+        activeLayers: [`layer-outer`, `layer-crypto`],
+        payloadText: `[ISP ဖတ်မရသော Ciphertext]`,
+        svgPipeOpacity: `1`,
+        linkX1: `255`, linkX2: `398`,
+        caption: `ISP Router သည် Outer Tunnel Header ကိုသာ မြင်တွေ့နိုင်သည်`
+      },
+      {
+        tag: `STEP 4 / 5 · DECRYPTION & IP MASKING`,
+        badge: `IP Masked by Gateway`,
+        visTitle: `အဆင့် (၄) — VPN Gateway တွင် ကုဒ်ဖြည်ခြင်းနှင့် IP ပြောင်းလဲခြင်း`,
+        title: `VPN ဆာဗာမှ ကုဒ်ဖြည်၍ ဝက်ဘ်ဆိုက်သို့ ပို့ဆောင်ခြင်း`,
+        body: `VPN Gateway သို့ ရောက်ရှိသောအခါ Outer Header ကို ဖယ်ရှားပြီး Shared Session Key ဖြင့် ကုဒ်ဖြည်ချသည်။ ထို့နောက် NAT (Network Address Translation) ပြုလုပ်ကာ သင့် IP အစား VPN Gateway ၏ IP ဖြင့် 203.0.113.10 ဝက်ဘ်ဆိုက်သို့ ပေးပို့သည်။`,
+        activeLayers: [`layer-inner`, `layer-payload`],
+        payloadText: `GET / · VPN IP → 203.0.113.10`,
+        svgPipeOpacity: `0.85`,
+        linkX1: `445`, linkX2: `560`,
+        caption: `Web Server (203.0.113.10) သည် VPN Gateway ၏ IP ကိုသာ မြင်သည်`
+      },
+      {
+        tag: `STEP 5 / 5 · RETURN PATH & REKEY`,
+        badge: `PFS Key Rotation`,
+        visTitle: `အဆင့် (၅) — အပြန်ခရီးစဉ်နှင့် Session Key အသစ်လဲလှယ်ခြင်း`,
+        title: `တုံ့ပြန်ဒေတာကို ပြန်လည်ကုဒ်ဝှက်၍ စက်ထံ ပြန်ပို့ခြင်း`,
+        body: `Web Server မှ ပြန်ပို့သော စာမျက်နှာဒေတာကို VPN Gateway က လက်ခံရယူပြီး ပြန်လည်ကုဒ်ဝှက်ကာ Encrypted Tunnel အတိုင်း သင့် Laptop (192.168.1.10) ထံ ပြန်ပို့ပေးသည်။ WireGuard နှင့် IPsec တို့သည် မိနစ်အနည်းငယ်တိုင်း Session Keys များကို အသစ်လဲလှယ်ပေးသည်။`,
+        activeLayers: [`layer-outer`, `layer-crypto`, `layer-inner`, `layer-payload`],
+        payloadText: `200 OK · Re-encrypted Return`,
+        svgPipeOpacity: `1`,
+        linkX1: `405`, linkX2: `80`,
+        caption: `တုံ့ပြန်ဒေတာများကို Tunnel အတွင်းမှ ပြန်ပို့ပြီး Key အသစ်လဲသည်`
+      }
+    ];
+
+    const PROTOCOLS = {
+      wireguard: {
+        meta: `LAYER 3 TUNNEL · UDP PORT 51820 · CHACHA20-POLY1305`,
+        title: `WireGuard — မြန်ဆန်ကျစ်လျစ်သော ခေတ်မီ VPN`,
+        overview: `WireGuard သည် ကုဒ်စာကြောင်းရေ ၄,၀၀၀ ခန့်သာရှိပြီး UDP ပေါ်တွင် 1-RTT Handshake ဖြင့် အလွန်လျင်မြန်စွာ ချိတ်ဆက်နိုင်သော ခေတ်မီ VPN ပရိုတိုကော ဖြစ်သည်။`,
+        steps: [
+          { name: `1 · SET UP ONCE`, sub: `စကားဝှက်အစား Public/Private Keys များ`, detail: `နှစ်ဖက်စလုံးသည် Public Key များကို ကြိုတင်ဖလှယ်ထားပြီး Cryptokey Routing ဖြင့် မည်သည့် IP သည် မည်သည့် Key ပိုင်ဆိုင်ကြောင်း သတ်မှတ်ထားသည်။` },
+          { name: `2 · HANDSHAKE`, sub: `မက်ဆေ့ချ် ၂ ခု · 1 Round Trip`, detail: `Noise Protocol Framework ကို အသုံးပြု၍ Initiator နှင့် Responder အကြား တစ်ကြိမ်တည်း အသွားအပြန်ဖြင့် Session Key များ သဘောတူညီမှု ရယူသည်။` },
+          { name: `3 · INTO THE TUNNEL`, sub: `Packet အတွင်း Packet ထုပ်ပိုးခြင်း`, detail: `မူရင်း IP Packet တစ်ခုလုံးကို ChaCha20-Poly1305 ဖြင့် ကုဒ်ဝှက်ပြီး Outer UDP Packet အတွင်း ထည့်သွင်းပေးပို့သည်။` },
+          { name: `4 · OUT TO THE WEB`, sub: `ကုဒ်ဖြည်ပြီး အင်တာနက်သို့ ထွက်ခွာခြင်း`, detail: `VPN Server မှ ကုဒ်ဖြည်၍ ဦးတည် Web Server (203.0.113.10) သို့ ပေးပို့သည်။` },
+          { name: `5 · THE WAY BACK`, sub: `Laptop ထံ ပြန်လည်ကုဒ်ဝှက်ပို့ဆောင်ခြင်း`, detail: `ပြန်လာသော Web Response ကို VPN Server က ပြန်လည်ကုဒ်ဝှက်၍ Client ထံ ပြန်ပို့သည်။` },
+          { name: `6 · KEEPING IT OPEN`, sub: `Keepalive နှင့် Key အသစ်လဲလှယ်ခြင်း`, detail: `NAT ချိတ်ဆက်မှု မပြတ်တောက်စေရန် Persistent Keepalive ပို့ပြီး ၂ မိနစ်တိုင်း Key များကို အသစ်လဲလှယ်သည်။` }
+        ],
+        packets: [
+          { t: `0.000s`, path: `192.168.1.10 → 198.51.100.42`, proto: `WireGuard`, info: `Handshake Initiation (Ephemeral Key)`, size: `148 B` },
+          { t: `0.018s`, path: `198.51.100.42 → 192.168.1.10`, proto: `WireGuard`, info: `Handshake Response (1-RTT Complete)`, size: `92 B` },
+          { t: `0.019s`, path: `192.168.1.10 → 198.51.100.42`, proto: `WireGuard`, info: `Transport Data (Encrypted Inner GET /)`, size: `544 B` },
+          { t: `0.036s`, path: `198.51.100.42 → 203.0.113.10`, proto: `HTTPS`, info: `Forwarded Request (Masked Source IP)`, size: `512 B` },
+          { t: `0.055s`, path: `198.51.100.42 → 192.168.1.10`, proto: `WireGuard`, info: `Transport Data (Encrypted 200 OK)`, size: `1.4 KB` }
+        ]
+      },
+      ipsec: {
+        meta: `LAYER 3 TUNNEL · UDP PORTS 500 / 4500 · IKEv2 + ESP`,
+        title: `IPsec — လုပ်ငန်းသုံး IKEv2 နှင့် ESP စံနှုန်း`,
+        overview: `IPsec သည် အဖွဲ့အစည်းကြီးများနှင့် မိုဘိုင်းကွန်ရက်ပြောင်းလဲမှု (Wi-Fi ↔ 4G/5G MOBIKE) များတွင် တည်ငြိမ်စွာ အသုံးပြုသည့် စံနှုန်းမြင့် VPN နည်းပညာ ဖြစ်သည်။`,
+        steps: [
+          { name: `1 · IKE_SA_INIT`, sub: `Algorithm ညှိနှိုင်းခြင်းနှင့် Diffie-Hellman`, detail: `UDP Port 500 မှတစ်ဆင့် AES-GCM စသည့် ကုဒ်ဝှက်စနစ်များကို ရွေးချယ်ပြီး Shared Secret Key ဖန်တီးသည်။` },
+          { name: `2 · A NAT IN THE WAY`, sub: `UDP Port 4500 (NAT-T) သို့ ပြောင်းခြင်း`, detail: `အိမ်သုံး/ရုံးသုံး Router များတွင် NAT ရှိနေပါက Encapsulated ESP Packets များကို UDP Port 4500 သို့ အလိုအလျောက် ပြောင်းပို့သည်။` },
+          { name: `3 · IKE_AUTH`, sub: `ကုဒ်ဝှက်ထားသော အထောက်အထား စစ်ဆေးခြင်း`, detail: `Certificate သို့မဟုတ် EAP ဖြင့် မည်သူမည်ဝါဖြစ်ကြောင်း လုံခြုံစွာ အတည်ပြုသည်။` },
+          { name: `4 · INTO THE TUNNEL`, sub: `ESP ဖြင့် IP Packet တစ်ခုလုံး ကုဒ်ဝှက်ခြင်း`, detail: `Encapsulating Security Payload (ESP) သည် Inner IP Packet တစ်ခုလုံးကို ကုဒ်ဝှက်ထုပ်ပိုးပေးသည်။` },
+          { name: `5 · OUT AND BACK`, sub: `Gateway မှ ဖြတ်သန်း၍ ပြန်လာခြင်း`, detail: `Gateway မှ အပြင်သို့ ထုတ်ပေးပြီး ပြန်ရောက်လာသော Response ကို ESP ဖြင့် ပြန်ထုပ်ပိုးပေးသည်။` },
+          { name: `6 · WHICH VPN?`, sub: `IPsec နှင့် WireGuard နှိုင်းယှဉ်ချက်`, detail: `IPsec သည် Legacy/Enterprise Compatibility အားကောင်းပြီး MOBIKE ပါဝင်သော်လည်း WireGuard က ပိုမိုပေါ့ပါးမြန်ဆန်သည်။` }
+        ],
+        packets: [
+          { t: `0.000s`, path: `192.168.1.10 → 198.51.100.42`, proto: `IKEv2`, info: `IKE_SA_INIT Request (Port 500)`, size: `420 B` },
+          { t: `0.021s`, path: `198.51.100.42 → 192.168.1.10`, proto: `IKEv2`, info: `IKE_SA_INIT Response (NAT Detected)`, size: `448 B` },
+          { t: `0.023s`, path: `192.168.1.10 → 198.51.100.42`, proto: `IKEv2`, info: `IKE_AUTH Encrypted (NAT-T Port 4500)`, size: `312 B` },
+          { t: `0.045s`, path: `192.168.1.10 → 198.51.100.42`, proto: `ESP`, info: `SPI=0x8a41c2 · Encrypted IP Packet`, size: `608 B` },
+          { t: `0.068s`, path: `198.51.100.42 → 192.168.1.10`, proto: `ESP`, info: `SPI=0x3f90b7 · Encrypted Response`, size: `1.5 KB` }
+        ]
+      },
+      tls: {
+        meta: `TRANSPORT SECURITY · TCP PORT 443 · TLS 1.3`,
+        title: `TLS/SSL & HTTPS — ဝက်ဘ်ဆိုက်အဆင့် ကုဒ်ဝှက်မှုနှင့် VPN ကွာခြားချက်`,
+        overview: `HTTPS သည် ဘရောက်ဆာနှင့် ဝက်ဘ်ဆိုက်တစ်ခုကြား ဒေတာကို ကုဒ်ဝှက်ပေးသော်လည်း သင်မည်သည့်ဆိုက်သို့ ဝင်နေသည် (DNS, IP, SNI) ကိုမူ ISP ထံမှ မဖုံးကွယ်ပေးနိုင်ပါ။`,
+        steps: [
+          { name: `1 · CLIENT HELLO`, sub: `ဘရောက်ဆာ ပံ့ပိုးသည့် Cipher များပို့ခြင်း`, detail: `TCP Handshake ပြီးနောက် TLS Client Hello တွင် SNI (Domain Name) သည် Plaintext ဖြင့် ပါဝင်သွားတတ်သည်။` },
+          { name: `2 · SERVER HELLO`, sub: `ရွေးချယ်မှုနှင့် Session Keys တွက်ချက်ခြင်း`, detail: `ဆာဗာက Cipher Suite ကို အတည်ပြုပြီး Key Exchange ပြီးမြောက်သည်။` },
+          { name: `3 · CERTIFICATE`, sub: `ဆာဗာ၏ မည်သူမည်ဝါ အတည်ပြုခြင်း`, detail: `CA လက်မှတ်ဖြင့် ဝက်ဘ်ဆိုက်အစစ်အမှန် ဖြစ်ကြောင်း သက်သေပြသည်။` },
+          { name: `4 · FINISHED`, sub: `1-RTT ပြီးနောက် ဒေတာစတင်ပို့ခြင်း`, detail: `Handshake ပြီးဆုံးပြီး Encrypted HTTP Exchange စတင်သည်။` },
+          { name: `5 · ENCRYPTED DATA`, sub: `TLS Records များအတွင်း HTTP ပို့ခြင်း`, detail: `စာမျက်နှာအကြောင်းအရာကို ကာကွယ်ထားသော်လည်း VPN မပါပါက ISP သည် 203.0.113.10 သို့ သွားနေကြောင်း သိနေဆဲဖြစ်သည်။` }
+        ],
+        packets: [
+          { t: `0.000s`, path: `192.168.1.10 → 203.0.113.10`, proto: `TCP`, info: `52344 → 443 [SYN] Seq=0`, size: `66 B` },
+          { t: `0.017s`, path: `203.0.113.10 → 192.168.1.10`, proto: `TCP`, info: `443 → 52344 [SYN, ACK]`, size: `66 B` },
+          { t: `0.019s`, path: `192.168.1.10 → 203.0.113.10`, proto: `TLSv1.3`, info: `Client Hello (SNI=example.com Visible!)`, size: `517 B` },
+          { t: `0.038s`, path: `203.0.113.10 → 192.168.1.10`, proto: `TLSv1.3`, info: `Server Hello + Certificate + Finished`, size: `2.8 KB` },
+          { t: `0.041s`, path: `192.168.1.10 → 203.0.113.10`, proto: `TLSv1.3`, info: `Application Data (Encrypted HTTP)`, size: `492 B` }
+        ]
+      },
+      doh: {
+        meta: `DOMAIN RESOLUTION · PORT 53 VS 443 · PRIVACY`,
+        title: `Plain DNS နှင့် DNS over HTTPS (DoH) နှိုင်းယှဉ်ချက်`,
+        overview: `ရိုးရိုး DNS သည် Plaintext ဖြစ်၍ လမ်းတစ်လျှောက် မည်သူမဆို ဖတ်နိုင်သည်။ DoH သည် DNS မေးခွန်းကို HTTPS အတွင်း ထည့်သွင်းကုဒ်ဝှက်သော်လည်း နောက်ဆက်တွဲ IP ချိတ်ဆက်မှုကိုမူ VPN ကသာ ဖုံးကွယ်နိုင်သည်။`,
+        steps: [
+          { name: `1 · PLAIN DNS`, sub: `Port 53 · မည်သူမဆို ဖတ်ရှုနိုင်`, detail: `Laptop မှ 8.8.8.8 သို့ မေးမြန်းသော A Record မေးခွန်းကို Wi-Fi ဟက်ကာနှင့် ISP တို့က ချက်ချင်းမြင်နိုင်သည်။` },
+          { name: `2 · AN HTTPS LINK`, sub: `DoH Resolver သို့ TLS ချိတ်ဆက်မှု`, detail: `dns.google (Port 443) သို့ TCP နှင့် TLS ချိတ်ဆက်မှု ဦးစွာ တည်ဆောက်သည်။` },
+          { name: `3 · SEALED QUESTION`, sub: `HTTPS အတွင်း DNS မေးခွန်းပို့ခြင်း`, detail: `မေးမြန်းလိုသော ဒိုမိန်းအမည်ကို TLS Record အတွင်း ကုဒ်ဝှက်ထည့်သွင်းထားသည်။` },
+          { name: `4 · SEALED ANSWER`, sub: `ကုဒ်ဝှက်ထားသော IP အဖြေပြန်ရခြင်း`, detail: `Resolver မှ ပြန်ပေးသော IP လိပ်စာကို လမ်းကြားမှ ကြည့်ရှုသူ မဖတ်နိုင်ပါ။` },
+          { name: `5 · WHAT STILL SHOWS`, sub: `VPN မပါလျှင် ကျန်ရှိနေသေးသည့် အချက်`, detail: `DoH သည် DNS ကိုသာ ဖုံးကွယ်နိုင်ပြီး နောက်ဆက်တွဲ 203.0.113.10 သို့ တကယ်ချိတ်ဆက်ချိန်တွင် VPN မှလွဲ၍ ISP မြင်နေရဆဲဖြစ်သည်။` }
+        ],
+        packets: [
+          { t: `0.000s`, path: `192.168.1.10 → 8.8.8.8`, proto: `DNS`, info: `Standard query A www.example.com (Plaintext)`, size: `75 B` },
+          { t: `0.012s`, path: `8.8.8.8 → 192.168.1.10`, proto: `DNS`, info: `Standard query response A 203.0.113.10`, size: `91 B` },
+          { t: `0.025s`, path: `192.168.1.10 → 8.8.8.8`, proto: `TLSv1.3`, info: `DoH POST /dns-query (Encrypted Query)`, size: `310 B` },
+          { t: `0.041s`, path: `8.8.8.8 → 192.168.1.10`, proto: `TLSv1.3`, info: `DoH 200 OK (Encrypted DNS Answer)`, size: `294 B` }
+        ]
+      }
+    };
+
+    const QUIZ_QUESTIONS = [
+      {
+        q: `VPN (Virtual Private Network) ၏ "Virtual" ဟူသော စကားလုံးသည် မည်သည့်သဘောတရားကို ကိုယ်စားပြုသနည်း။`,
+        options: [
+          `ရုပ်ပိုင်းဆိုင်ရာ သီးသန့်ကြိုးသွယ်တန်းစရာမလိုဘဲ ဆော့ဖ်ဝဲနှင့် ကုဒ်ဝှက်စနစ်ဖြင့် သီးသန့်လမ်းကြောင်း ဖန်တီးခြင်း`,
+          `အင်တာနက်လိုင်း မလိုအပ်ဘဲ Offline အလုပ်လုပ်နိုင်ခြင်း`,
+          `ကွန်ပျူတာ၏ RAM ကို နှစ်ဆတိုးမြှင့်ပေးခြင်း`,
+          `ဝက်ဘ်ဆိုက်များ၏ စာသားများကို ဘာသာပြန်ပေးခြင်း`
+        ],
+        correct: 0,
+        explain: `Virtual ဆိုသည်မှာ အများသုံးအင်တာနက်ပေါ်တွင် ရုပ်ပိုင်းဆိုင်ရာ သီးသန့်ကေဘယ်လ်ကြိုး မလိုဘဲ Virtual Adapter (TUN) နှင့် ကုဒ်ဝှက်ပရိုတိုကောများဖြင့် သီးသန့်ကွန်ရက်တည်ဆောက်ခြင်း ဖြစ်သည်။`
+      },
+      {
+        q: `VPN ဖွင့်ထားချိန်တွင် ISP (AS 64500) သည် သင်၏ ကွန်ရက်လှုပ်ရှားမှုထဲမှ မည်သည့်အရာကိုသာ မြင်တွေ့နိုင်သနည်း။`,
+        options: [
+          `သင်ဝင်ကြည့်နေသော ဝက်ဘ်ဆိုက် URL အပြည့်အစုံ`,
+          `သင်၏ Password များနှင့် Message စာသားများ`,
+          `သင့်စက်နှင့် VPN Gateway Server IP ကြား ကုဒ်ဝှက်ထားသော Traffic ချိတ်ဆက်မှု`,
+          `သင်ရှာဖွေလိုက်သော Plaintext DNS Queries များ`
+        ],
+        correct: 2,
+        explain: `VPN ဖွင့်ထားပါက ISP သည် သင့်စက်မှ VPN Server IP သို့ ကုဒ်ဝှက်ဒေတာများ စီးဆင်းနေကြောင်းသာ သိနိုင်ပြီး အတွင်းရှိ ဝက်ဘ်ဆိုက်နှင့် အကြောင်းအရာကို မမြင်နိုင်ပါ။`
+      },
+      {
+        q: `ယုံကြည်စိတ်ချရသော VPN ဝန်ဆောင်မှုတစ်ခုတွင် "No-Logs Policy" သည် ဘာကြောင့် အရေးကြီးသနည်း။`,
+        options: [
+          `အင်တာနက် Download မြန်နှုန်း ၁၀ ဆ မြန်စေရန်`,
+          `VPN Provider ကိုယ်တိုင်ကပင် အသုံးပြုသူ၏ ဝင်ကြည့်သည့်မှတ်တမ်းနှင့် Connection Logs များကို မသိမ်းဆည်းစေရန်`,
+          `Wi-Fi Router ၏ စကားဝှက်ကို အလိုအလျောက် ပြောင်းပေးရန်`,
+          `ကွန်ပျူတာ ဘက်ထရီအား ချွေတာရန်`
+        ],
+        correct: 1,
+        explain: `VPN Provider သည် Client ၏ Traffic ကို ဖြတ်သန်းပေးသူဖြစ်၍ RAM-only ဆာဗာများနှင့် Independent Audit ခံယူထားသော No-Logs Policy ရှိမှသာ ကိုယ်ရေးလုံခြုံမှု စိတ်ချရမည်ဖြစ်သည်။`
+      },
+      {
+        q: `ကော်ဖီဆိုင် Public Wi-Fi တွင် ဖြစ်ပွားတတ်သော Man-in-the-Middle (MITM) တိုက်ခိုက်မှုကို VPN က မည်သို့ ကာကွယ်သနည်း။`,
+        options: [
+          `Wi-Fi Router ထံ မရောက်မီ စက်အတွင်း၌ပင် ဒေတာများကို ကုဒ်ဝှက်ပြီး ဥမင်အတွင်း ထည့်ပို့ခြင်းဖြင့်`,
+          `အခြား Wi-Fi အသုံးပြုသူများကို ကွန်ရက်မှ ဖြုတ်ချခြင်းဖြင့်`,
+          `HTTP ဝက်ဘ်ဆိုက်များကို ဖွင့်မပေးဘဲ ပိတ်ထားခြင်းဖြင့်`,
+          `MAC Address ကို ၁ စက္ကန့်တိုင်း ဖျက်ပစ်ခြင်းဖြင့်`
+        ],
+        correct: 0,
+        explain: `Local Wi-Fi Router သို့ မရောက်မီကပင် Client စက်ထဲ၌ ကုဒ်ဝှက်ပြီးဖြစ်၍ ကြားဖြတ်ခိုးယူသူ (Sniffer/MITM) သည် Ciphertext ကိုသာ ဖမ်းယူနိုင်သည်။`
+      },
+      {
+        q: `VPN Tunneling တွင် "Encapsulation" ဆိုသည်မှာ မည်သည့်လုပ်ငန်းစဉ် ဖြစ်သနည်း။`,
+        options: [
+          `မူရင်းဒေတာ Packet ကို ဖျက်ဆီးပြီး အသစ်ပြန်ရေးခြင်း`,
+          `ကုဒ်ဝှက်ထားသော မူရင်း Packet ကို အပြင်ဘက် VPN IP Header အသစ်ဖြင့် ထပ်မံထုပ်ပိုးမြှုပ်နှံခြင်း (Packet-in-Packet)`,
+          `IPv4 လိပ်စာများကို MAC Address အဖြစ် ပြောင်းလဲခြင်း`,
+          `ဒေတာများကို ကုဒ်မဝှက်ဘဲ ချုံ့ပစ်ခြင်း`
+        ],
+        correct: 1,
+        explain: `Encapsulation သည် ကုဒ်ဝှက်ပြီးသား Inner IP Packet ကို Outer VPN Header အသစ်ဖြင့် ထပ်မံထုပ်ပိုးကာ ဥမင်လိုဏ်ခေါင်းအတွင်းမှ ပေးပို့သည့် နည်းစနစ်ဖြစ်သည်။`
+      },
+      {
+        q: `Protocol Explorer ပါ WireGuard ပရိုတိုကော၏ အဓိက ထူးခြားချက်မှာ အဘယ်နည်း။`,
+        options: [
+          `TCP Port 21 ကိုသာ အသုံးပြုခြင်း`,
+          `ကုဒ်ဝှက်မှုမပါဝင်ဘဲ Plaintext ဖြင့် ပေးပို့ခြင်း`,
+          `UDP ပေါ်တွင် 1-RTT Handshake ဖြင့် လျင်မြန်စွာချိတ်ဆက်ပြီး ChaCha20-Poly1305 ကို အသုံးပြုခြင်း`,
+          `Web Browser တစ်ခုတည်းအတွက်သာ အလုပ်လုပ်ခြင်း`
+        ],
+        correct: 2,
+        explain: `WireGuard သည် ကျစ်လျစ်မြန်ဆန်သော ခေတ်မီ VPN ပရိုတိုကောဖြစ်ပြီး UDP (Port 51820) ပေါ်တွင် 1-RTT Handshake နှင့် ChaCha20-Poly1305 ကုဒ်ဝှက်စနစ်ကို အသုံးပြုသည်။`
+      },
+      {
+        q: `HTTPS (TLS) နှင့် VPN တို့၏ အဓိက ကွာခြားချက်မှာ အဘယ်နည်း။`,
+        options: [
+          `HTTPS သည် စာမျက်နှာဒေတာကိုသာ ကုဒ်ဝှက်ပြီး IP နှင့် SNI/DNS ကို မဖုံးကွယ်နိုင်သော်လည်း VPN သည် စက်တစ်ခုလုံး၏ Traffic နှင့် IP ကိုပါ ကာကွယ်ပေးသည်`,
+          `HTTPS သည် VPN ထက် ပိုမိုကျယ်ပြန့်စွာ စက်တစ်ခုလုံးကို ကာကွယ်ပေးသည်`,
+          `VPN သည် Browser တစ်ခုတည်းကိုသာ ကုဒ်ဝှက်ပေးသည်`,
+          `HTTPS နှင့် VPN သည် လုပ်ဆောင်ချက် တစ်ထပ်တည်း တူညီသည်`
+        ],
+        correct: 0,
+        explain: `HTTPS သည် Application connection တစ်ခုချင်းစီ၏ Content ကိုသာ ကုဒ်ဝှက်သည်။ VPN သည် Operating System တစ်ခုလုံး၏ Traffic အားလုံးကို Tunnel အတွင်း ထည့်သွင်း၍ IP နှင့် ဦးတည်ဆိုက် Metadata များကိုပါ ဖုံးကွယ်ပေးသည်။`
+      },
+      {
+        q: `HTTP Forward Proxy (Port 8080) သို့မဟုတ် SOCKS5 Proxy (Port 1080) ထက် VPN က ပိုမိုလုံခြုံရခြင်း အကြောင်းရင်းမှာ အဘယ်နည်း။`,
+        options: [
+          `Proxy များသည် IP ပြောင်းပေးနိုင်သော်လည်း မူလအားဖြင့် စက်တစ်ခုလုံးအတွက် Full Encryption Tunnel မပါဝင်သောကြောင့်`,
+          `Proxy များသည် DNS Server မရှိသောကြောင့်`,
+          `VPN သည် Port 80 ကို အမြဲပိတ်ထားသောကြောင့်`,
+          `SOCKS5 သည် စာသားဖိုင်များကိုသာ ပို့နိုင်သောကြောင့်`
+        ],
+        correct: 0,
+        explain: `HTTP Proxy နှင့် SOCKS5 တို့သည် သက်ဆိုင်ရာ App ၏ Traffic ကိုသာ တစ်ဆင့်ခံပေးပို့ပြီး End-to-end OS-wide Encryption Tunnel မဖန်တီးပေးပါ။ VPN ကမူ Layer 3 တွင် စက်တစ်ခုလုံးကို ကုဒ်ဝှက်ကာကွယ်ပေးသည်။`
+      }
+    ];
+
+    const CHECKLIST_ITEMS = [
+      { id: `chk_killswitch`, text: `VPN ချိတ်ဆက်မှု ရုတ်တရက်ပြတ်တောက်ပါက အင်တာနက်ကို ယာယီရပ်တန့်ပေးမည့် Kill Switch ကို ဖွင့်ထားခြင်း` },
+      { id: `chk_dnsleak`, text: `DNS တောင်းဆိုမှုများ ISP ထံ မပေါက်ကြားစေရန် DNS Leak Protection ကို စစ်ဆေးထားခြင်း` },
+      { id: `chk_proto`, text: `WireGuard သို့မဟုတ် IKEv2/IPsec ကဲ့သို့ ခေတ်မီလုံခြုံသော ပရိုတိုကောကို ရွေးချယ်အသုံးပြုခြင်း` },
+      { id: `chk_nologs`, text: `RAM-only ဆာဗာနှင့် Independent Audit ခံယူထားသော No-Logs Policy ရှိသည့် ဝန်ဆောင်မှုကိုသာ သုံးခြင်း` },
+      { id: `chk_wifi`, text: `အများသုံး Wi-Fi ချိတ်ဆက်တိုင်း VPN Auto-connect ဖွင့်ထားရန် သတ်မှတ်ခြင်း` }
+    ];
+
+    // =========================================================================
+    // PERSISTENT APP STATE (notebookAppApi)
+    // =========================================================================
+    const appState = {
+      heroVpnOn: true,
+      selectedHeroNode: `client`,
+      visitedSections: [`sec-hero`],
+      currentThreat: `mitm`,
+      threatDefenseOn: true,
+      currentProtocol: `wireguard`,
+      currentProtoStep: 0,
+      packetHighlightIdx: 0,
+      quizIndex: 0,
+      quizAnswers: {},
+      checklist: {}
+    };
+
+    const VPN_STORAGE_KEY = `cyber_vpn_lab_mm_v1`;
+
+    function persistState() {
+      try {
+        localStorage.setItem(VPN_STORAGE_KEY, JSON.stringify({
+          heroVpnOn: appState.heroVpnOn,
+          selectedHeroNode: appState.selectedHeroNode,
+          visitedSections: appState.visitedSections,
+          currentThreat: appState.currentThreat,
+          threatDefenseOn: appState.threatDefenseOn,
+          currentProtocol: appState.currentProtocol,
+          quizIndex: appState.quizIndex,
+          quizAnswers: appState.quizAnswers,
+          checklist: appState.checklist
+        }));
+      } catch (err) {
+        // Ignore storage quota errors
+      }
+    }
+
+    function updateStudyProgress() {
+      const uniqueVisited = Array.from(new Set(appState.visitedSections)).filter((id) => id !== `sec-hero`);
+      const totalModules = 6;
+      const count = Math.min(uniqueVisited.length, totalModules);
+      const pct = Math.round((count / totalModules) * 100);
+      const textEl = document.getElementById(`study-progress-text`);
+      const barEl = document.getElementById(`study-progress-bar`);
+      if (textEl) textEl.textContent = `${count} / ${totalModules} ခန်း (${pct}%)`;
+      if (barEl) barEl.style.width = `${pct}%`;
+
+      document.querySelectorAll(`.nav-link`).forEach((link) => {
+        const sec = link.getAttribute(`data-sec`);
+        if (sec && appState.visitedSections.includes(sec)) {
+          link.classList.add(`is-visited`);
+        }
+      });
+    }
+
+    function markSectionVisited(secId) {
+      if (!secId) return;
+      if (!appState.visitedSections.includes(secId)) {
+        appState.visitedSections.push(secId);
+        updateStudyProgress();
+        persistState();
+      }
+    }
+
+    // =========================================================================
+    // THREE.JS 3D INTERACTIVE NETWORK TOPOLOGY (Hero)
+    // =========================================================================
+    const threeState = {
+      initialized: false,
+      scene: null,
+      camera: null,
+      renderer: null,
+      nodes: {},
+      nodeMeshes: [],
+      packets: [],
+      links: {},
+      hoveredKey: null,
+      isDragging: false,
+      prevPointer: { x: 0, y: 0 },
+      targetOrbit: { x: 0.18, y: 0.0 },
+      currentOrbit: { x: 0.18, y: 0.0 },
+      targetCamZ: 12.5,
+      currentCamZ: 12.5,
+      inView: true,
+      rafId: null
+    };
+
+    function getCssColor(varName, fallback) {
+      const val = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+      return val || fallback;
+    }
+
+    function initHero3D() {
+      const canvas = document.getElementById(`vpn-3d-canvas`);
+      const frame = document.getElementById(`canvas-frame`);
+      if (!canvas || !frame || !window.THREE) {
+        if (frame && !window.THREE) {
+          const hint = document.getElementById(`canvas-hint-text`);
+          if (hint) hint.textContent = `3D Renderer မရရှိနိုင်၍ Node ခလုတ်များဖြင့် စစ်ဆေးပါ`;
+        }
+        return;
+      }
+
+      try {
+        const THREE = window.THREE;
+        const cBg = getCssColor(`--background`, `#0c1214`);
+        const cPrimary = getCssColor(`--primary`, `#63c7d6`);
+        const cSage = getCssColor(`--tertiary`, `#87d69b`);
+        const cWarn = getCssColor(`--warning`, `#e8b954`);
+        const cOutline = getCssColor(`--outline`, `#38515c`);
+        const cOnSurface = getCssColor(`--on-surface`, `#edf3f5`);
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(cBg);
+        scene.fog = new THREE.FogExp2(cBg, 0.032);
+
+        const width = frame.clientWidth || 640;
+        const height = frame.clientHeight || 460;
+        const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 100);
+        camera.position.set(0, 1.4, 12.5);
+
+        const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: `high-performance` });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(width, height, false);
+
+        // Subtle grid floor for spatial depth
+        const grid = new THREE.GridHelper(22, 22, new THREE.Color(cOutline), new THREE.Color(cOutline));
+        grid.position.y = -2.6;
+        if (grid.material) {
+          grid.material.opacity = 0.25;
+          grid.material.transparent = true;
+        }
+        scene.add(grid);
+
+        // Lighting
+        scene.add(new THREE.AmbientLight(new THREE.Color(cOnSurface), 0.7));
+        const keyLight = new THREE.DirectionalLight(new THREE.Color(cPrimary), 1.4);
+        keyLight.position.set(5, 8, 6);
+        scene.add(keyLight);
+        const rimLight = new THREE.DirectionalLight(new THREE.Color(cSage), 0.9);
+        rimLight.position.set(-6, -3, -5);
+        scene.add(rimLight);
+
+        // Root group for smooth interactive orbit
+        const worldGroup = new THREE.Group();
+        scene.add(worldGroup);
+
+        // Define 6 spatial 3D Nodes
+        const nodeLayout = [
+          { key: `client`, pos: [-4.8, 0.2, 0.8], color: cPrimary, geom: `box` },
+          { key: `router`, pos: [-2.7, -0.5, 1.4], color: cOutline, geom: `oct` },
+          { key: `isp`,    pos: [-0.6, 0.6, 0.2], color: cWarn, geom: `oct` },
+          { key: `vpn`,    pos: [1.8, 0.4, -0.4], color: cSage, geom: `ico` },
+          { key: `dns`,    pos: [2.2, 2.2, -1.6], color: cPrimary, geom: `sphere` },
+          { key: `web`,    pos: [4.8, -0.1, 0.6], color: cSage, geom: `box` }
+        ];
+
+        nodeLayout.forEach((n) => {
+          let geometry;
+          if (n.geom === `box`) geometry = new THREE.BoxGeometry(0.95, 0.95, 0.95);
+          else if (n.geom === `ico`) geometry = new THREE.IcosahedronGeometry(0.75, 0);
+          else if (n.geom === `oct`) geometry = new THREE.OctahedronGeometry(0.66, 0);
+          else geometry = new THREE.SphereGeometry(0.55, 20, 20);
+
+          const mat = new THREE.MeshStandardMaterial({
+            color: new THREE.Color(n.color),
+            roughness: 0.35,
+            metalness: 0.45,
+            emissive: new THREE.Color(n.color),
+            emissiveIntensity: 0.22
+          });
+          const mesh = new THREE.Mesh(geometry, mat);
+          mesh.position.set(n.pos[0], n.pos[1], n.pos[2]);
+          mesh.userData = { nodeKey: n.key, baseY: n.pos[1], baseColor: n.color };
+
+          // Selection halo ring
+          const ringGeom = new THREE.RingGeometry(0.92, 1.06, 32);
+          const ringMat = new THREE.MeshBasicMaterial({
+            color: new THREE.Color(cPrimary),
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: n.key === appState.selectedHeroNode ? 0.9 : 0.0
+          });
+          const ring = new THREE.Mesh(ringGeom, ringMat);
+          ring.rotation.x = Math.PI / 2;
+          ring.position.y = -0.65;
+          mesh.add(ring);
+          mesh.userData.ring = ring;
+
+          worldGroup.add(mesh);
+          threeState.nodes[n.key] = mesh;
+          threeState.nodeMeshes.push(mesh);
+        });
+
+        // Encrypted Tunnel Cylinder wrapping Client -> Router -> ISP -> VPN
+        const tunnelStart = new THREE.Vector3(-4.8, 0.2, 0.8);
+        const tunnelEnd = new THREE.Vector3(1.8, 0.4, -0.4);
+        const tunnelVec = new THREE.Vector3().subVectors(tunnelEnd, tunnelStart);
+        const tunnelLen = tunnelVec.length();
+        const tunnelGeom = new THREE.CylinderGeometry(1.15, 1.15, tunnelLen, 24, 1, true);
+        const tunnelMat = new THREE.MeshBasicMaterial({
+          color: new THREE.Color(cPrimary),
+          transparent: true,
+          opacity: 0.14,
+          wireframe: true
+        });
+        const tunnelMesh = new THREE.Mesh(tunnelGeom, tunnelMat);
+        tunnelMesh.position.copy(tunnelStart).addScaledVector(tunnelVec, 0.5);
+        tunnelMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tunnelVec.clone().normalize());
+        worldGroup.add(tunnelMesh);
+        threeState.links.tunnelMesh = tunnelMesh;
+
+        // Connection Curves
+        function createPathLine(points, colorHex) {
+          const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(p[0], p[1], p[2])));
+          const pts = curve.getPoints(48);
+          const geom = new THREE.BufferGeometry().setFromPoints(pts);
+          const mat = new THREE.LineBasicMaterial({ color: new THREE.Color(colorHex), transparent: true, opacity: 0.78 });
+          const line = new THREE.Line(geom, mat);
+          worldGroup.add(line);
+          return { curve: curve, line: line, mat: mat };
+        }
+
+        threeState.links.vpnPath = createPathLine([
+          [-4.8, 0.2, 0.8],
+          [-2.7, -0.5, 1.4],
+          [-0.6, 0.6, 0.2],
+          [1.8, 0.4, -0.4],
+          [4.8, -0.1, 0.6]
+        ], cPrimary);
+
+        threeState.links.dnsPath = createPathLine([
+          [1.8, 0.4, -0.4],
+          [2.2, 2.2, -1.6]
+        ], cSage);
+
+        // Moving 3D Packet Spheres
+        const pktGeom = new THREE.SphereGeometry(0.14, 12, 12);
+        for (let i = 0; i < 6; i++) {
+          const pktMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(cSage) });
+          const pkt = new THREE.Mesh(pktGeom, pktMat);
+          worldGroup.add(pkt);
+          threeState.packets.push({ mesh: pkt, mat: pktMat, t: i / 6, speed: 0.24 });
+        }
+
+        // Raycaster & Pointer Events
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+
+        function updatePointerNDC(ev) {
+          const rect = canvas.getBoundingClientRect();
+          pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+          pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+        }
+
+        canvas.addEventListener(`pointerdown`, (ev) => {
+          threeState.isDragging = true;
+          threeState.prevPointer = { x: ev.clientX, y: ev.clientY };
+        });
+
+        window.addEventListener(`pointerup`, () => {
+          threeState.isDragging = false;
+        });
+
+        canvas.addEventListener(`pointermove`, (ev) => {
+          updatePointerNDC(ev);
+          if (threeState.isDragging) {
+            const dx = ev.clientX - threeState.prevPointer.x;
+            const dy = ev.clientY - threeState.prevPointer.y;
+            threeState.targetOrbit.y += dx * 0.007;
+            threeState.targetOrbit.x = Math.max(-0.5, Math.min(0.65, threeState.targetOrbit.x + dy * 0.005));
+            threeState.prevPointer = { x: ev.clientX, y: ev.clientY };
+          } else {
+            // Subtle hover parallax + node hover raycast
+            raycaster.setFromCamera(pointer, camera);
+            const hits = raycaster.intersectObjects(threeState.nodeMeshes, false);
+            if (hits.length > 0) {
+              const key = hits[0].object.userData.nodeKey;
+              threeState.hoveredKey = key;
+              canvas.style.cursor = `pointer`;
+            } else {
+              threeState.hoveredKey = null;
+              canvas.style.cursor = threeState.isDragging ? `grabbing` : `grab`;
+            }
+          }
+        });
+
+        canvas.addEventListener(`click`, (ev) => {
+          updatePointerNDC(ev);
+          raycaster.setFromCamera(pointer, camera);
+          const hits = raycaster.intersectObjects(threeState.nodeMeshes, false);
+          if (hits.length > 0) {
+            selectHeroNode(hits[0].object.userData.nodeKey);
+          }
+        });
+
+        // Resize observer
+        const handleResize = () => {
+          const w = frame.clientWidth || 640;
+          const h = frame.clientHeight || 460;
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h, false);
+        };
+        window.addEventListener(`resize`, handleResize);
+
+        // Visibility pause for high performance
+        if (`IntersectionObserver` in window) {
+          const heroObs = new IntersectionObserver((entries) => {
+            entries.forEach((e) => {
+              threeState.inView = e.isIntersecting;
+            });
+          }, { threshold: 0.05 });
+          heroObs.observe(frame);
+        }
+
+        threeState.scene = scene;
+        threeState.camera = camera;
+        threeState.renderer = renderer;
+        threeState.worldGroup = worldGroup;
+        threeState.initialized = true;
+        applyHeroVpnVisuals();
+
+        // Single animation loop
+        const clock = new THREE.Clock();
+        const reducedMotion = window.matchMedia && window.matchMedia(`(prefers-reduced-motion: reduce)`).matches;
+
+        function animate() {
+          threeState.rafId = requestAnimationFrame(animate);
+          if (!threeState.inView) return;
+
+          const dt = Math.min(clock.getDelta(), 0.05);
+          const elapsed = clock.elapsedTime;
+
+          // Smooth orbit interpolation
+          threeState.currentOrbit.x += (threeState.targetOrbit.x - threeState.currentOrbit.x) * 0.08;
+          threeState.currentOrbit.y += (threeState.targetOrbit.y - threeState.currentOrbit.y) * 0.08;
+          threeState.currentCamZ += (threeState.targetCamZ - threeState.currentCamZ) * 0.08;
+          worldGroup.rotation.x = threeState.currentOrbit.x;
+          worldGroup.rotation.y = threeState.currentOrbit.y + (reducedMotion ? 0 : Math.sin(elapsed * 0.25) * 0.08);
+          camera.position.z = threeState.currentCamZ;
+
+          // Node idle float & hover scale
+          threeState.nodeMeshes.forEach((mesh, idx) => {
+            const k = mesh.userData.nodeKey;
+            const isSel = k === appState.selectedHeroNode;
+            const isHov = k === threeState.hoveredKey;
+            const targetScale = isSel ? 1.24 : (isHov ? 1.15 : 1.0);
+            mesh.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), 0.14);
+            if (!reducedMotion) {
+              mesh.position.y = mesh.userData.baseY + Math.sin(elapsed * 1.4 + idx) * 0.08;
+              mesh.rotation.y += dt * 0.45;
+            }
+            if (mesh.userData.ring) {
+              mesh.userData.ring.material.opacity = isSel ? 0.92 : (isHov ? 0.45 : 0.0);
+            }
+          });
+
+          // Animate packets along curve
+          if (!reducedMotion) {
+            threeState.packets.forEach((p) => {
+              p.t = (p.t + dt * p.speed) % 1;
+              const pos = threeState.links.vpnPath.curve.getPointAt(p.t);
+              p.mesh.position.copy(pos);
+            });
+          }
+
+          if (threeState.links.tunnelMesh && !reducedMotion) {
+            threeState.links.tunnelMesh.rotation.y += dt * 0.35;
+          }
+
+          renderer.render(scene, camera);
+        }
+        animate();
+      } catch (e) {
+        const hint = document.getElementById(`canvas-hint-text`);
+        if (hint) hint.textContent = `Interactive Node ခလုတ်များကို နှိပ်၍ စစ်ဆေးပါ`;
+      }
+    }
+
+    function applyHeroVpnVisuals() {
+      const badge = document.getElementById(`hero-vpn-badge`);
+      const summary = document.getElementById(`hero-vpn-summary`);
+      const btnLabel = document.getElementById(`hero-vpn-btn-label`);
+      const btn = document.getElementById(`hero-vpn-toggle`);
+
+      if (appState.heroVpnOn) {
+        if (badge) {
+          badge.className = `status-chip is-safe`;
+          badge.textContent = `VPN ဖွင့်ထားသည် · Encrypted`;
+        }
+        if (summary) {
+          summary.textContent = `သင့်စက်နှင့် VPN Gateway အကြား ကုဒ်ဝှက်ထားသော ဥမင်လိုဏ်ခေါင်း (Encrypted Tunnel) ချိတ်ဆက်ထားသည်။ ISP နှင့် Wi-Fi ကြားဖြတ်သူများ ဒေတာကို မဖတ်နိုင်ပါ။`;
+        }
+        if (btnLabel) btnLabel.textContent = `VPN ပိတ်ပြီး အခြေအနေစမ်းကြည့်ရန်`;
+        if (btn) btn.className = `btn btn-primary`;
+      } else {
+        if (badge) {
+          badge.className = `status-chip is-exposed`;
+          badge.textContent = `VPN ပိတ်ထားသည် · Exposed`;
+        }
+        if (summary) {
+          summary.textContent = `ကုဒ်ဝှက်ဥမင်လိုဏ်ခေါင်း ပိတ်ထားသဖြင့် DNS တောင်းဆိုမှုများ၊ ဝင်ရောက်သည့် ဝက်ဘ်ဆိုက် IP များနှင့် Unencrypted Traffic ကို ISP နှင့် Public Wi-Fi တိုက်ခိုက်သူများ မြင်နိုင်သည်။`;
+        }
+        if (btnLabel) btnLabel.textContent = `VPN ပြန်ဖွင့်ပြီး ကာကွယ်ရန်`;
+        if (btn) btn.className = `btn btn-warn`;
+      }
+
+      if (threeState.initialized && window.THREE) {
+        const THREE = window.THREE;
+        const cPrimary = getCssColor(`--primary`, `#63c7d6`);
+        const cSage = getCssColor(`--tertiary`, `#87d69b`);
+        const cWarn = getCssColor(`--warning`, `#e8b954`);
+
+        if (threeState.links.tunnelMesh) {
+          threeState.links.tunnelMesh.visible = appState.heroVpnOn;
+        }
+        if (threeState.links.vpnPath) {
+          threeState.links.vpnPath.mat.color = new THREE.Color(appState.heroVpnOn ? cPrimary : cWarn);
+        }
+        if (threeState.nodes.vpn) {
+          threeState.nodes.vpn.material.opacity = appState.heroVpnOn ? 1.0 : 0.35;
+          threeState.nodes.vpn.material.transparent = !appState.heroVpnOn;
+        }
+        threeState.packets.forEach((p) => {
+          p.mat.color = new THREE.Color(appState.heroVpnOn ? cSage : cWarn);
+        });
+      }
+    }
+
+    function toggleHeroVpn() {
+      appState.heroVpnOn = !appState.heroVpnOn;
+      applyHeroVpnVisuals();
+      persistState();
+    }
+
+    function selectHeroNode(nodeKey) {
+      const info = HERO_NODES[nodeKey];
+      if (!info) return;
+      appState.selectedHeroNode = nodeKey;
+
+      const tagEl = document.getElementById(`insp-tag`);
+      const titleEl = document.getElementById(`insp-title`);
+      const ipEl = document.getElementById(`insp-ip`);
+      const onEl = document.getElementById(`insp-on`);
+      const offEl = document.getElementById(`insp-off`);
+      const descEl = document.getElementById(`insp-desc`);
+
+      if (tagEl) tagEl.textContent = info.tag;
+      if (titleEl) titleEl.textContent = info.title;
+      if (ipEl) ipEl.textContent = info.ip;
+      if (onEl) onEl.textContent = info.onText;
+      if (offEl) offEl.textContent = info.offText;
+      if (descEl) descEl.textContent = info.desc;
+
+      document.querySelectorAll(`.canvas-overlay-bottom .node-chip`).forEach((chip) => {
+        chip.classList.toggle(`is-selected`, chip.getAttribute(`data-node`) === nodeKey);
+      });
+      persistState();
+    }
+
+    function setCameraPreset(preset) {
+      if (preset === `tunnel`) {
+        threeState.targetOrbit = { x: 0.08, y: 0.25 };
+        threeState.targetCamZ = 9.5;
+      } else {
+        threeState.targetOrbit = { x: 0.18, y: 0.0 };
+        threeState.targetCamZ = 12.5;
+      }
+    }
+
+    // =========================================================================
+    // SECTION 2: PILLAR CARDS & 3D POINTER TILT
+    // =========================================================================
+    function togglePillarCard(cardEl) {
+      if (!cardEl) return;
+      const expanded = cardEl.classList.toggle(`is-expanded`);
+      cardEl.setAttribute(`aria-expanded`, expanded ? `true` : `false`);
+    }
+
+    function handleCardKey(ev, cardEl) {
+      if (ev.key === `Enter` || ev.key === ` `) {
+        ev.preventDefault();
+        togglePillarCard(cardEl);
+      }
+    }
+
+    function init3DTiltCards() {
+      if (window.matchMedia && window.matchMedia(`(prefers-reduced-motion: reduce)`).matches) return;
+      document.querySelectorAll(`.tilt-card`).forEach((card) => {
+        card.addEventListener(`pointermove`, (ev) => {
+          const rect = card.getBoundingClientRect();
+          const x = (ev.clientX - rect.left) / rect.width - 0.5;
+          const y = (ev.clientY - rect.top) / rect.height - 0.5;
+          card.style.transform = `rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg) translateY(-2px)`;
+        });
+        card.addEventListener(`pointerleave`, () => {
+          card.style.transform = `none`;
+        });
+      });
+    }
+
+    // =========================================================================
+    // SECTION 4: CYBER THREAT LAB
+    // =========================================================================
+    function renderThreatLab() {
+      const t = THREAT_DATA[appState.currentThreat];
+      if (!t) return;
+
+      [`mitm`, `isp`, `surv`].forEach((k) => {
+        const btn = document.getElementById(`tab-${k}`);
+        if (btn) btn.classList.toggle(`is-active`, k === appState.currentThreat);
+      });
+
+      const codeEl = document.getElementById(`threat-code`);
+      const titleEl = document.getElementById(`threat-title`);
+      const explainEl = document.getElementById(`threat-explain`);
+      const badgeEl = document.getElementById(`threat-status-badge`);
+      const packetEl = document.getElementById(`threat-packet-view`);
+      const defBtn = document.getElementById(`threat-defense-btn`);
+      const defLabel = document.getElementById(`threat-defense-label`);
+      const pointsEl = document.getElementById(`threat-defense-points`);
+      const caveatEl = document.getElementById(`threat-caveat`);
+
+      if (codeEl) codeEl.textContent = t.code;
+      if (titleEl) titleEl.textContent = t.title;
+      if (explainEl) explainEl.textContent = t.explain;
+      if (caveatEl) caveatEl.textContent = t.caveat;
+
+      if (appState.threatDefenseOn) {
+        if (badgeEl) {
+          badgeEl.className = `status-chip is-safe`;
+          badgeEl.textContent = `ကာကွယ်နိုင်သည် · Encrypted`;
+        }
+        if (packetEl) {
+          packetEl.textContent = t.onPacket;
+          packetEl.style.color = `var(--tertiary)`;
+        }
+        if (defBtn) defBtn.className = `btn btn-safe`;
+        if (defLabel) defLabel.textContent = `ကာကွယ်မှုအခြေအနေ- VPN ဖွင့်ထားသည်`;
+      } else {
+        if (badgeEl) {
+          badgeEl.className = `status-chip is-danger`;
+          badgeEl.textContent = `အန္တရာယ်ရှိသည် · Exposed`;
+        }
+        if (packetEl) {
+          packetEl.textContent = t.offPacket;
+          packetEl.style.color = `var(--data-4)`;
+        }
+        if (defBtn) defBtn.className = `btn btn-warn`;
+        if (defLabel) defLabel.textContent = `ကာကွယ်မှုအခြေအနေ- VPN ပိတ်ထားသည်`;
+      }
+
+      if (pointsEl) {
+        pointsEl.innerHTML = t.points.map((pt) => `<li>${pt}</li>`).join(``);
+      }
+    }
+
+    function selectThreat(key) {
+      appState.currentThreat = key;
+      renderThreatLab();
+      persistState();
+    }
+
+    function toggleThreatDefense() {
+      appState.threatDefenseOn = !appState.threatDefenseOn;
+      renderThreatLab();
+      persistState();
+    }
+
+    // =========================================================================
+    // SECTION 5: SCROLLYTELLING ENGINE (PIN CORE PATTERN)
+    // =========================================================================
+    function renderScrollyGraphic(i) {
+      const s = SCROLLY_STEPS[i] || SCROLLY_STEPS[0];
+      const tagEl = document.getElementById(`scrolly-step-tag`);
+      const badgeEl = document.getElementById(`scrolly-badge`);
+      const titleEl = document.getElementById(`scrolly-vis-title`);
+      const payloadVal = document.getElementById(`layer-payload-val`);
+      const pipe = document.getElementById(`svg-tunnel-pipe`);
+      const activeLink = document.getElementById(`svg-active-link`);
+      const caption = document.getElementById(`svg-packet-caption`);
+
+      if (tagEl) tagEl.textContent = s.tag;
+      if (badgeEl) badgeEl.textContent = s.badge;
+      if (titleEl) titleEl.textContent = s.visTitle;
+      if (payloadVal) payloadVal.textContent = s.payloadText;
+      if (pipe) pipe.setAttribute(`opacity`, s.svgPipeOpacity);
+      if (activeLink) {
+        activeLink.setAttribute(`x1`, s.linkX1);
+        activeLink.setAttribute(`x2`, s.linkX2);
+      }
+      if (caption) caption.textContent = s.caption;
+
+      [`layer-outer`, `layer-crypto`, `layer-inner`, `layer-payload`].forEach((lid) => {
+        const el = document.getElementById(lid);
+        if (el) el.classList.toggle(`is-active`, s.activeLayers.includes(lid));
+      });
+    }
+
+    function initScrollytelling() {
+      const stepsEl = document.getElementById(`steps`);
+      if (!stepsEl) return;
+
+      stepsEl.innerHTML = ``;
+      SCROLLY_STEPS.forEach((s, i) => {
+        stepsEl.insertAdjacentHTML(`beforeend`,
+          `<div class="step" data-step="${i}">` +
+          `<div class="step-card">` +
+          `<span class="mono-tag">${s.tag}</span>` +
+          `<h3>${s.title}</h3>` +
+          `<p>${s.body}</p>` +
+          `</div></div>`
+        );
+      });
+
+      renderScrollyGraphic(0);
+      const nodes = document.querySelectorAll(`.scrolly .step`);
+      function activate(i) {
+        nodes.forEach((n) => n.classList.remove(`is-active`));
+        if (nodes[i]) nodes[i].classList.add(`is-active`);
+        renderScrollyGraphic(i);
+      }
+      if (nodes[0]) nodes[0].classList.add(`is-active`);
+
+      if (window.scrollama) {
+        const sc = window.scrollama();
+        sc.setup({ step: `.scrolly .step`, offset: 0.55 }).onStepEnter(({ index }) => activate(index));
+        window.addEventListener(`resize`, sc.resize);
+      } else if (`IntersectionObserver` in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) activate(Number(e.target.dataset.step));
+          });
+        }, { rootMargin: `-40% 0px -40% 0px`, threshold: 0 });
+        nodes.forEach((n) => io.observe(n));
+      }
+    }
+
+    // =========================================================================
+    // SECTION 6: PROTOCOL EXPLORER & PACKET FLOW
+    // =========================================================================
+    let packetPlayTimer = null;
+
+    function renderProtocolExplorer() {
+      const p = PROTOCOLS[appState.currentProtocol];
+      if (!p) return;
+
+      [`wireguard`, `ipsec`, `tls`, `doh`].forEach((k) => {
+        const b = document.getElementById(`pbtn-${k}`);
+        if (b) b.classList.toggle(`is-active`, k === appState.currentProtocol);
+      });
+
+      const metaEl = document.getElementById(`proto-meta`);
+      const titleEl = document.getElementById(`proto-title`);
+      const ovEl = document.getElementById(`proto-overview`);
+      const stepsList = document.getElementById(`proto-steps-list`);
+
+      if (metaEl) metaEl.textContent = p.meta;
+      if (titleEl) titleEl.textContent = p.title;
+      if (ovEl) ovEl.textContent = p.overview;
+
+      if (stepsList) {
+        stepsList.innerHTML = p.steps.map((st, idx) =>
+          `<button type="button" class="proto-step-btn ${idx === appState.currentProtoStep ? `is-active` : ``}" onclick="selectProtoStep(${idx})">` +
+          `<span class="mono-tag">${st.name}</span>` +
+          `<span>${st.sub}</span>` +
+          `</button>`
+        ).join(``);
+      }
+
+      const activeStep = p.steps[appState.currentProtoStep] || p.steps[0];
+      const sTag = document.getElementById(`proto-step-tag`);
+      const sHead = document.getElementById(`proto-step-heading`);
+      const sBody = document.getElementById(`proto-step-body`);
+
+      if (sTag) sTag.textContent = `${activeStep.name} · DETAIL`;
+      if (sHead) sHead.textContent = activeStep.sub;
+      if (sBody) sBody.textContent = activeStep.detail;
+
+      renderPacketTable();
+    }
+
+    function renderPacketTable() {
+      const p = PROTOCOLS[appState.currentProtocol];
+      const tbody = document.getElementById(`packet-table-body`);
+      if (!p || !tbody) return;
+
+      tbody.innerHTML = p.packets.map((pkt, idx) =>
+        `<tr class="${idx === appState.packetHighlightIdx ? `packet-row-active` : ``}">` +
+        `<td class="mono-tag">${pkt.t}</td>` +
+        `<td class="mono-tag" style="color:var(--on-surface);">${pkt.path}</td>` +
+        `<td class="mono-tag" style="color:var(--tertiary);">${pkt.proto}</td>` +
+        `<td>${pkt.info}</td>` +
+        `<td class="num-col">${pkt.size}</td>` +
+        `</tr>`
+      ).join(``);
+    }
+
+    function selectProtocol(key) {
+      stopPacketPlay();
+      appState.currentProtocol = key;
+      appState.currentProtoStep = 0;
+      appState.packetHighlightIdx = 0;
+      renderProtocolExplorer();
+      persistState();
+    }
+
+    function selectProtoStep(idx) {
+      appState.currentProtoStep = idx;
+      const p = PROTOCOLS[appState.currentProtocol];
+      if (p) {
+        appState.packetHighlightIdx = Math.min(idx, p.packets.length - 1);
+      }
+      renderProtocolExplorer();
+    }
+
+    function stepPacketCapture(delta) {
+      const p = PROTOCOLS[appState.currentProtocol];
+      if (!p) return;
+      const len = p.packets.length;
+      appState.packetHighlightIdx = (appState.packetHighlightIdx + delta + len) % len;
+      renderPacketTable();
+    }
+
+    function stopPacketPlay() {
+      if (packetPlayTimer) {
+        clearInterval(packetPlayTimer);
+        packetPlayTimer = null;
+      }
+      const btn = document.getElementById(`packet-play-btn`);
+      if (btn) btn.textContent = `▶ Play Flow`;
+    }
+
+    function togglePacketPlay() {
+      const btn = document.getElementById(`packet-play-btn`);
+      if (packetPlayTimer) {
+        stopPacketPlay();
+        return;
+      }
+      if (btn) btn.textContent = `❚❚ Pause`;
+      packetPlayTimer = setInterval(() => {
+        stepPacketCapture(1);
+      }, 1100);
+    }
+
+    // =========================================================================
+    // SECTION 7: INTERACTIVE QUIZ & SECURITY CHECKLIST
+    // =========================================================================
+    function renderQuiz() {
+      const q = QUIZ_QUESTIONS[appState.quizIndex];
+      if (!q) return;
+
+      const counterEl = document.getElementById(`quiz-counter`);
+      const qTextEl = document.getElementById(`quiz-question-text`);
+      const optList = document.getElementById(`quiz-options-list`);
+      const fbBox = document.getElementById(`quiz-feedback`);
+      const fbTitle = document.getElementById(`quiz-feedback-title`);
+      const fbBody = document.getElementById(`quiz-feedback-body`);
+      const scoreBadge = document.getElementById(`quiz-score-badge`);
+      const prevBtn = document.getElementById(`quiz-prev-btn`);
+      const nextBtn = document.getElementById(`quiz-next-btn`);
+
+      if (counterEl) counterEl.textContent = `မေးခွန်း ${appState.quizIndex + 1} / ${QUIZ_QUESTIONS.length}`;
+      if (qTextEl) qTextEl.textContent = q.q;
+
+      const userChoice = appState.quizAnswers[appState.quizIndex];
+      const answered = typeof userChoice === `number`;
+
+      if (optList) {
+        optList.innerHTML = q.options.map((opt, idx) => {
+          let cls = `quiz-option`;
+          let tag = ``;
+          if (answered) {
+            if (idx === q.correct) {
+              cls += ` is-correct`;
+              tag = `<span class="mono-tag" style="color:var(--tertiary);">မှန်ကန်</span>`;
+            } else if (idx === userChoice) {
+              cls += ` is-wrong`;
+              tag = `<span class="mono-tag" style="color:var(--error);">မှားယွင်း</span>`;
+            }
+          }
+          return `<button type="button" class="${cls}" ${answered ? `disabled` : ``} onclick="answerQuiz(${idx})">` +
+                 `<span>${opt}</span>${tag}</button>`;
+        }).join(``);
+      }
+
+      if (fbBox && fbTitle && fbBody) {
+        if (answered) {
+          const isOk = userChoice === q.correct;
+          fbBox.classList.add(`is-shown`);
+          fbTitle.textContent = isOk ? `မှန်ကန်ပါသည်` : `ပြန်လည်လေ့လာရန်`;
+          fbTitle.style.color = isOk ? `var(--tertiary)` : `var(--warning)`;
+          fbBody.textContent = q.explain;
+        } else {
+          fbBox.classList.remove(`is-shown`);
+        }
+      }
+
+      let score = 0;
+      QUIZ_QUESTIONS.forEach((item, idx) => {
+        if (appState.quizAnswers[idx] === item.correct) score++;
+      });
+      if (scoreBadge) scoreBadge.textContent = `ရမှတ်: ${score} / ${QUIZ_QUESTIONS.length}`;
+
+      if (prevBtn) prevBtn.disabled = appState.quizIndex === 0;
+      if (nextBtn) nextBtn.disabled = appState.quizIndex === QUIZ_QUESTIONS.length - 1;
+    }
+
+    function answerQuiz(optIdx) {
+      appState.quizAnswers[appState.quizIndex] = optIdx;
+      renderQuiz();
+      persistState();
+    }
+
+    function moveQuiz(delta) {
+      const next = appState.quizIndex + delta;
+      if (next >= 0 && next < QUIZ_QUESTIONS.length) {
+        appState.quizIndex = next;
+        renderQuiz();
+        persistState();
+      }
+    }
+
+    function resetQuiz(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `သေချာပါက ထပ်နှိပ်ပါ`;
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `အစမှပြန်ဖြေရန်`;
+      }
+      appState.quizIndex = 0;
+      appState.quizAnswers = {};
+      renderQuiz();
+      persistState();
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById(`checklist-container`);
+      const countEl = document.getElementById(`checklist-count`);
+      if (!container) return;
+
+      let checkedCount = 0;
+      container.innerHTML = CHECKLIST_ITEMS.map((item) => {
+        const checked = !!appState.checklist[item.id];
+        if (checked) checkedCount++;
+        return `<label class="checklist-item">` +
+               `<input type="checkbox" ${checked ? `checked` : ``} onchange="toggleChecklistItem('${item.id}', this.checked)">` +
+               `<span style="font-size:0.9375rem;">${item.text}</span>` +
+               `</label>`;
+      }).join(``);
+
+      if (countEl) countEl.textContent = `${checkedCount} / ${CHECKLIST_ITEMS.length} ပြီးစီး`;
+    }
+
+    function toggleChecklistItem(id, isChecked) {
+      appState.checklist[id] = isChecked;
+      renderChecklist();
+      persistState();
+    }
+
+    // =========================================================================
+    // SCROLL-TRIGGERED SECTION REVEALS & TRACKING
+    // =========================================================================
+    function initScrollReveals() {
+      if (!(`IntersectionObserver` in window)) {
+        document.querySelectorAll(`.reveal-block`).forEach((el) => el.classList.add(`is-visible`));
+        return;
+      }
+
+      const revealObs = new IntersectionObserver((entries, obs) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.classList.add(`is-visible`);
+          obs.unobserve(e.target);
+        });
+      }, { threshold: 0.1 });
+
+      document.querySelectorAll(`.reveal-block`).forEach((el) => revealObs.observe(el));
+
+      const trackObs = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting && e.target.id) {
+            markSectionVisited(e.target.id);
+          }
+        });
+      }, { threshold: 0.22 });
+
+      document.querySelectorAll(`main section[id]`).forEach((sec) => trackObs.observe(sec));
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    function bootApp() {
+      try {
+        const raw = localStorage.getItem(VPN_STORAGE_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (saved && typeof saved === `object`) {
+            if (typeof saved.heroVpnOn === `boolean`) appState.heroVpnOn = saved.heroVpnOn;
+            if (saved.selectedHeroNode && HERO_NODES[saved.selectedHeroNode]) appState.selectedHeroNode = saved.selectedHeroNode;
+            if (Array.isArray(saved.visitedSections)) appState.visitedSections = saved.visitedSections;
+            if (saved.currentThreat && THREAT_DATA[saved.currentThreat]) appState.currentThreat = saved.currentThreat;
+            if (typeof saved.threatDefenseOn === `boolean`) appState.threatDefenseOn = saved.threatDefenseOn;
+            if (saved.currentProtocol && PROTOCOLS[saved.currentProtocol]) appState.currentProtocol = saved.currentProtocol;
+            if (typeof saved.quizIndex === `number`) appState.quizIndex = saved.quizIndex;
+            if (saved.quizAnswers && typeof saved.quizAnswers === `object`) appState.quizAnswers = saved.quizAnswers;
+            if (saved.checklist && typeof saved.checklist === `object`) appState.checklist = saved.checklist;
+          }
+        }
+      } catch (err) {
+        // Proceed cleanly with defaults
+      }
+
+      selectHeroNode(appState.selectedHeroNode);
+      applyHeroVpnVisuals();
+      renderThreatLab();
+      initScrollytelling();
+      renderProtocolExplorer();
+      renderQuiz();
+      renderChecklist();
+      updateStudyProgress();
+      init3DTiltCards();
+      initScrollReveals();
+      initHero3D();
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+
+    }
+
+    if (document.readyState === `loading`) {
+      document.addEventListener(`DOMContentLoaded`, bootApp);
+    } else {
+      bootApp();
+    }
+  </script>
+</body>
+</html>
